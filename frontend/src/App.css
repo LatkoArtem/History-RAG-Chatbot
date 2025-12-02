@@ -1,0 +1,184 @@
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #1e1e1e;
+  color: #ffffff;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #2d2d2d;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.chat-header {
+  padding: 20px;
+  border-bottom: 1px solid #3d3d3d;
+  text-align: center;
+  background-color: #252525;
+}
+
+.chat-window {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.message {
+  display: flex;
+  width: 100%;
+}
+
+.message.user {
+  justify-content: flex-end;
+}
+.message.bot {
+  justify-content: flex-start;
+}
+
+.message-bubble {
+  max-width: 80%;
+  padding: 15px;
+  border-radius: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.user .message-bubble {
+  background-color: #007bff;
+  color: white;
+  border-bottom-right-radius: 2px;
+}
+
+.bot .message-bubble {
+  background-color: #3d3d3d;
+  color: #e0e0e0;
+  border-bottom-left-radius: 2px;
+}
+
+.sources-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #555;
+  font-size: 0.85em;
+  color: #aaa;
+}
+
+.sources-box ul {
+  list-style-type: none;
+  margin-top: 5px;
+}
+
+.sources-box li {
+  background: #252525;
+  padding: 5px 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  font-style: italic;
+}
+
+.input-area {
+  padding: 20px;
+  background-color: #252525;
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  background-color: #333;
+  color: white;
+  outline: none;
+  font-size: 16px;
+}
+
+input:focus {
+  border-color: #007bff;
+}
+
+button {
+  padding: 0 25px;
+  border-radius: 10px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+button:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
+
+.welcome-message {
+  text-align: center;
+  margin-top: 50px;
+  color: #888;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.suggestions button {
+  background-color: #3d3d3d;
+  border: 1px solid #555;
+  padding: 10px 15px;
+  font-size: 0.9em;
+}
+
+.suggestions button:hover {
+  background-color: #4d4d4d;
+}
+
+.loading span {
+  animation: blink 1.4s infinite both;
+  font-size: 24px;
+  line-height: 10px;
+}
+.loading span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.loading span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
