@@ -9,13 +9,13 @@ Answers questions about a history text and shows the passages the answer comes f
 
 It works right after the install: the repository has a short text about the world after 1945, written for this demo. Without an API key it runs in demo mode, where the answer is two sentences quoted from the text, not written by a language model.
 
-<img src="assets/screens/answer.webp" alt="Chat in Ukrainian. Question: what happened to Rosa Parks on the bus. The answer quotes two sentences from the text, and below it are the closest passages with the names of their sections. A yellow bar says that this is demo mode" width="100%">
-
 | **24 of 24** | **19 of 24** | **4 of 24** |
 |---|---|---|
-| questions where the passage with the answer is among the five on the screen | questions where it is the very first one | among the five, if the search model is a similar one made for English, `all-MiniLM-L6-v2` |
+| questions where the passage with the answer is among the five on the screen | questions where it is the very first one | questions with the passage among the five, if the search model was made for English |
 
-This is a check of the search on the demo text: 24 questions, 24 passages. Five passages picked at random would have the answer for about 5 of the 24 questions. The text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure the answers of the language model. Run it yourself: `python backend/check_search.py`.
+This is a check of the search on the demo text: 24 questions, 24 passages. Five passages picked at random would have the answer for about 5 of the 24 questions. The text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure the answers of the language model. To repeat it, run `python backend/check_search.py` after the install. The last number is for `all-MiniLM-L6-v2`, set in `EMBEDDING_MODEL`.
+
+<img src="assets/screens/answer.webp" alt="Chat in Ukrainian. Question: what happened to Rosa Parks on the bus. The answer quotes two sentences from the text, and below it are the closest passages with the names of their sections. A yellow bar says that this is demo mode" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
