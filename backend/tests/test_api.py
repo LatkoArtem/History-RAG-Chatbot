@@ -124,6 +124,9 @@ def test_model_answers_from_the_passages(start, groq_server):
     prompt = body["messages"][0]["content"]
     assert "Запитання: Коли збудували Берлінський мур?" in prompt
     assert "[Падіння Берлінського муру]" in prompt
+    # README обіцяє: відповідати лише з уривків або сказати, що відповіді немає
+    assert "ТІЛЬКИ на основі контексту" in prompt
+    assert "Якщо відповіді немає в контексті, скажи" in prompt
     # на сторінці видно все, що прочитала модель, і в тому самому порядку
     context = "\n\n".join(f"[{source['section']}]\n{source['text']}" for source in reply["sources"])
     assert len(reply["sources"]) == 10 and f"Контекст:\n{context}\n\nЗапитання:" in prompt
