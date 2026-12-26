@@ -11,7 +11,7 @@ It works right after the install: the repository has a short text about the worl
 
 | **24 of 24** | **19 of 24** | **about 5 of 24** |
 |---|---|---|
-| questions where the passage with the answer is among the five on the screen | questions where it is the very first one | the first number, if the five passages were picked at random |
+| questions where the passage with the answer is among the five on the screen | questions where it is the very first one | what five passages picked at random would give |
 
 This is a check of the search on the demo text: 24 questions, 24 passages. The text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure the answers of the language model. To repeat it, run `python backend/check_search.py` after the install.
 
@@ -41,11 +41,11 @@ This is called RAG, retrieval-augmented generation: first find the right passage
 | [Split](backend/ingest.py) | Cuts every section into passages, at the end of a sentence where it can. The search model reads 128 tokens (pieces of words) and ignores the rest, so a passage is never longer |
 | [Search](backend/ingest.py) | `paraphrase-multilingual-MiniLM-L12-v2` turns text into vectors on your computer, Chroma finds the closest ones |
 | [Answer](backend/rag_bot.py) | The language model gets the question and 10 passages and is told to answer only from them, or to say that it found nothing |
-| [Show](frontend/src/App.jsx) | The page lists the same 10 passages with the names of their sections. Demo mode takes and shows 5 |
+| [Show](frontend/src/App.jsx) | The page lists the same 10 passages with the names of their sections. Demo mode finds and shows 5 |
 
 The server is FastAPI, the search and the request to the model go through LangChain, the interface is React.
 
-The model does not point to the passage it used, so read them before you trust the answer.
+The model does not say which passage it used, so read them before you trust the answer.
 
 ## Run it
 
