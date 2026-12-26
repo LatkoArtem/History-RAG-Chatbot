@@ -78,8 +78,8 @@ function App() {
       <div className="chat-window" aria-live="polite">
         {chatHistory.length === 0 && (
           <div className="welcome-message">
-            <h2>Привіт! Я твій помічник з історії.</h2>
-            <p>Введи запитання в поле нижче, і я знайду відповідь у тексті.</p>
+            <h2>Привіт! Я ваш помічник з історії.</h2>
+            <p>Введіть запитання в поле нижче, і я знайду відповідь у тексті.</p>
             {status && !status.book && (
               <div className="suggestions">
                 {EXAMPLES.map((example) => (
