@@ -17,9 +17,9 @@ def search(embeddings, question):
 
 
 def test_sections_of_txt_and_md(tmp_path):
-    txt = write(tmp_path / "book.txt", "\ufeffПередмова.\n§ 1.\tВступ\nПерший роз- діл.\n§ 2. Порожній\n§\u00a03. Війна\nТретій. Див. § 1 вище.\n")
+    txt = write(tmp_path / "book.txt", "\ufeffПередмова.\n§ 1.\tВступ\nПерший роз- діл.\n§ 2. Порожній\n§\u00a03. Війна\nТретій. Див. § 1 вище.\n§ без номера не є назвою.\n")
     assert ingest.split_sections(ingest.read_text(txt)) == [
-        ("", "Передмова."), ("§ 1. Вступ", "Перший розділ."), ("§ 3. Війна", "Третій. Див. § 1 вище.")]
+        ("", "Передмова."), ("§ 1. Вступ", "Перший розділ."), ("§ 3. Війна", "Третій. Див. § 1 вище.\n§ без номера не є назвою.")]
     md = write(tmp_path / "book.md", "# Книга\n## Розділ\nТекст #1.\n<!-- нотатка\nавтора -->\n")
     assert ingest.split_sections(ingest.read_text(md)) == [("Розділ", "Текст #1.")]
     md.write_text("# Розділ\nТекст.", encoding="utf-8-sig")  # Блокнот Windows ставить на початку невидимий знак
