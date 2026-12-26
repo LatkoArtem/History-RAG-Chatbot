@@ -1,13 +1,18 @@
-fastapi
-uvicorn
-python-dotenv
-pydantic
-langchain
-langchain-community
-langchain-core
-langchain-text-splitters
-langchain-huggingface
-langchain-chroma
-langchain-groq
-chromadb
-sentence-transformers
+# PyTorch без CUDA: на Linux це кілька сотень мегабайтів замість кількох гігабайтів
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu; sys_platform != "darwin"
+torch==2.16.0; sys_platform == "darwin"
+
+chromadb==1.5.9
+fastapi==0.168.5
+groq==1.7.0
+langchain-chroma==1.2.0
+langchain-core==1.9.6
+langchain-groq==1.2.1
+langchain-huggingface==1.3.0
+langchain-text-splitters==1.2.0
+pydantic==2.14.4
+python-docx==1.2.0
+python-dotenv==1.2.5
+sentence-transformers==6.3.0
+uvicorn==0.58.0
