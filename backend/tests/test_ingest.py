@@ -17,11 +17,13 @@ def search(embeddings, question):
 
 
 def test_sections_of_txt_and_md(tmp_path):
-    txt = write(tmp_path / "book.txt", "\ufeffПередмова.\n§ 1.\tВступ\nПерший роз- діл.\n§ 2. Порожній\n§ 3. Війна\nТретій. Див. § 1 вище.\n")
+    txt = write(tmp_path / "book.txt", "\ufeffПередмова.\n§ 1.\tВступ\nПерший роз- діл.\n§ 2. Порожній\n§\u00a03. Війна\nТретій. Див. § 1 вище.\n")
     assert ingest.split_sections(ingest.read_text(txt)) == [
         ("", "Передмова."), ("§ 1. Вступ", "Перший розділ."), ("§ 3. Війна", "Третій. Див. § 1 вище.")]
-    md = write(tmp_path / "book.md", "<!-- нотатка\nавтора -->\n# Книга\n## Розділ\nТекст #1.\n")
+    md = write(tmp_path / "book.md", "# Книга\n## Розділ\nТекст #1.\n<!-- нотатка\nавтора -->\n")
     assert ingest.split_sections(ingest.read_text(md)) == [("Розділ", "Текст #1.")]
+    md.write_text("# Розділ\nТекст.", encoding="utf-8-sig")  # Блокнот Windows ставить на початку невидимий знак
+    assert ingest.split_sections(ingest.read_text(md)) == [("Розділ", "Текст.")]
 
 
 def test_docx_with_headings_and_table(tmp_path):

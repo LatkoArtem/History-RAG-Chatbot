@@ -23,7 +23,7 @@ OVERLAP = 30  # токенів
 # Токенізатор попереджає про довгий текст, але ми лише рахуємо токени, щоб його поділити
 logging.getLogger("transformers.tokenization_utils_base").setLevel(logging.ERROR)
 # Заголовок розділу: «# Назва» або «§ 7. Назва» з нового рядка
-HEADING = re.compile(r"(?m)^(?:#{1,6}[ \t]+|(?=§[ \t]*\d+\.))(\S.*)$")
+HEADING = re.compile(r"(?m)^(?:#{1,6}[^\S\n]+|(?=§[^\S\n]*\d+\.))(\S.*)$")
 # Межа речень: пробіл після крапки, коли далі велика літера або цифра
 SENTENCE_END = r"(?<=[.!?…]) (?=[«\"(]?[А-ЯІЇЄҐA-Z\d])"
 
@@ -108,7 +108,9 @@ def open_index(embeddings):
             if info["embedding_model"] != EMBEDDING_MODEL:
                 raise RuntimeError(f"The index was built with {info['embedding_model']}. Run ingest.py again.")
             return Chroma(COLLECTION, embeddings, client=client), info["book"]
-    return Chroma.from_documents(make_passages(DEMO_TEXT, embeddings), embeddings), None
+    passages = make_passages(DEMO_TEXT, embeddings)
+    # Сховища в пам'яті спільні для процесу. Зі сталими ids повторний запуск замінює уривки, а не додає копії
+    return Chroma.from_documents(passages, embeddings, ids=[str(i) for i in range(len(passages))]), None
 
 
 def main():

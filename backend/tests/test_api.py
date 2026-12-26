@@ -18,14 +18,15 @@ def ask(client, question):
 
 
 def test_demo_quotes_the_text_word_for_word(start):
-    client = start()
+    start()
+    client = start()  # другий запуск не подвоює уривків
     assert client.get("/status").json() == {"book": None, "model": None}
     reply = ask(client, "  Як звали першу жінку в космосі? ").json()
     assert "«У червні 1963 року в космосі побувала перша жінка, Валентина Терешкова.»" in reply["answer"]
     text = DEMO_TEXT.read_text(encoding="utf-8")
     quotes = re.findall("(?m)^«(.+)»$", reply["answer"])
     assert len(quotes) == 2 and all(quote in text for quote in quotes)
-    assert len(reply["sources"]) == 5
+    assert len({source["text"] for source in reply["sources"]}) == 5
     assert reply["sources"][0]["section"] == "Космічні перегони"
     assert all(line in text for source in reply["sources"] for line in source["text"].splitlines())
 
