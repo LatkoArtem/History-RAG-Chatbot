@@ -10,8 +10,6 @@ from config import CORS_ORIGINS, GROQ_API_KEY, LLM_MODEL
 from models import ChatRequest, ChatResponse, Source, Status
 from rag_bot import setup_rag_pipeline
 
-SOURCES = 5  # стільки найближчих уривків бачить користувач
-
 log = logging.getLogger("uvicorn.error")
 
 
@@ -42,7 +40,8 @@ def chat(body: ChatRequest, request: Request) -> ChatResponse:
             raise HTTPException(503, "Вичерпано ліміт запитів Groq. Спробуйте пізніше.")
         raise HTTPException(502, "Мовна модель не відповіла. Причину записано в журналі сервера.")
 
-    sources = [Source(section=d.metadata["section"], text=d.page_content) for d in result["context"][:SOURCES]]
+    # Усі уривки, з яких складено відповідь: інакше її не можна перевірити
+    sources = [Source(section=d.metadata["section"], text=d.page_content) for d in result["context"]]
     return ChatResponse(answer=result["answer"], sources=sources)
 
 

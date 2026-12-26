@@ -11,6 +11,7 @@ from ingest import SENTENCE_END, load_embeddings, open_index
 from utils import format_docs
 
 PASSAGES = 10  # стільки найближчих уривків читає мовна модель
+DEMO_PASSAGES = 5  # стільки їх показує демо-режим
 
 PROMPT = """
 Ти — експертний помічник з історії.
@@ -55,6 +56,6 @@ def setup_rag_pipeline():
     else:
         answer = quote_sentences(embeddings)
 
-    retriever = store.as_retriever(search_kwargs={"k": PASSAGES})
+    retriever = store.as_retriever(search_kwargs={"k": PASSAGES if GROQ_API_KEY else DEMO_PASSAGES})
     chain = RunnableParallel({"context": retriever, "question": RunnablePassthrough()}).assign(answer=answer)
     return chain, book

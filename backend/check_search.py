@@ -11,7 +11,7 @@ from langchain_chroma import Chroma
 
 from config import DEMO_TEXT, EMBEDDING_MODEL
 from ingest import load_embeddings, make_passages
-from main import SOURCES
+from rag_bot import DEMO_PASSAGES
 
 
 def check_search(embeddings):
@@ -31,4 +31,6 @@ if __name__ == "__main__":
     for question, place in places:
         print(f"{place:3}  {question}")
     print(f"\n{EMBEDDING_MODEL}, {passages} passages, {len(places)} questions")
-    print(f"first: {sum(p == 1 for _, p in places)}, in the first {SOURCES}: {sum(p <= SOURCES for _, p in places)}")
+    print(f"first: {sum(p == 1 for _, p in places)}, in the first {DEMO_PASSAGES}: {sum(p <= DEMO_PASSAGES for _, p in places)}")
+    # Модель ділить текст по-своєму, тому й випадковий рівень у кожної свій
+    print(f"{DEMO_PASSAGES} random passages: about {len(places) * DEMO_PASSAGES / passages:.0f}")

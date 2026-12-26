@@ -124,8 +124,9 @@ def test_model_answers_from_the_passages(start, groq_server):
     prompt = body["messages"][0]["content"]
     assert "Запитання: Коли збудували Берлінський мур?" in prompt
     assert "[Падіння Берлінського муру]" in prompt
-    assert all(source["text"] in prompt for source in reply["sources"])
-    assert len(re.findall(r"(?m)^\[.+\]$", prompt)) == 10
+    # на сторінці видно все, що прочитала модель, і в тому самому порядку
+    context = "\n\n".join(f"[{source['section']}]\n{source['text']}" for source in reply["sources"])
+    assert len(reply["sources"]) == 10 and f"Контекст:\n{context}\n\nЗапитання:" in prompt
 
 
 @pytest.mark.parametrize("status, code, message", [(401, 502, "GROQ_API_KEY"), (429, 503, "ліміт"), (404, 502, "журналі"), (500, 502, "журналі")])
