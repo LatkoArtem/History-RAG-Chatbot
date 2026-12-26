@@ -1,182 +1,113 @@
-# History RAG Chatbot
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/header.webp">
+  <img src="assets/header-motion.webp" alt="History RAG: a gravitational lens drawn with the project's own code" width="100%">
+</picture>
+</p>
 
-Інтелектуальний асистент для відповідей на запитання за текстом підручника з історії (11 клас). Проект реалізовано на основі архітектури RAG (Retrieval-Augmented Generation).
+Answers questions about a history text and shows the passages the answer comes from. You give it a book or your notes as a file, ask in Ukrainian and check the answer against the quotes. The interface is in Ukrainian.
 
-![Project Status](https://img.shields.io/badge/Status-Completed-success)
-![Tech Stack](https://img.shields.io/badge/Stack-Python_LangChain_FastAPI_React-blue)
+It works right after the install: the repository has a short text about the world after 1945, written for this demo. Without an API key it runs in demo mode, where the answer is two sentences quoted from the text, not written by a language model.
 
-## Основні можливості
+<img src="assets/screens/answer.webp" alt="Chat in Ukrainian. Question: what happened to Rosa Parks on the bus. The answer quotes two sentences from the text, and below it are the closest passages with the names of their sections. A yellow bar says that this is demo mode" width="100%">
 
-- **Семантичний пошук:** Мультимовні векторні моделі дозволяють системі виконувати семантичний пошук, орієнтуючись на зміст запитання замість прямого збігу слів.
-- **Доказовість:** Бот не просто відповідає, а наводить цитати (джерела) з тексту підручника, на яких базується відповідь.
-- **Швидкість:** Використання Groq LPU забезпечує миттєву генерацію відповідей.
-- **Чистий текст:** Реалізовано складний алгоритм попередньої обробки тексту для усунення розривів слів, переносів, сміття тощо.
-- **Сучасний UI:** Інтерфейс на React для зручного користування.
+| **24 of 24** | **19 of 24** | **4 of 24** |
+|---|---|---|
+| questions where the passage with the answer is among the five on the screen | questions where it is the very first one | among the five, if the search model is a similar one made for English, `all-MiniLM-L6-v2` |
 
-## Технічний стек
+This is a check of the search on the demo text: 24 questions, 24 passages. Five passages picked at random would have the answer for about 5 of the 24 questions. The text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure the answers of the language model. Run it yourself: `python backend/check_search.py`.
 
-### Backend (Python)
+<img src="assets/divider.webp" alt="" width="100%">
 
-- **Framework:** FastAPI.
-- **LLM Orchestration:** LangChain (LCEL архітектура).
-- **Model:** Llama 3.1-8b-instant (через Groq API).
-- **Embeddings:** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Локально, HuggingFace).
-- **Vector Store:** ChromaDB (збереження та пошук векторів).
+## One question, start to finish
 
-### Frontend (JavaScript)
-
-- **Framework:** React
-- **Styling:** CSS
-
-## Архітектура та принцип роботи системи
-
-Я реалізував цей проект за класичною схемою RAG (Retrieval-Augmented Generation), яку я адаптував для роботи зі складноструктурованими текстами українською мовою. Весь процес обробки даних та генерації відповіді я розділив на п'ять ключових етапів:
-
-### 1. Data Ingestion & Cleaning (Завантаження та очищення даних)
-
-Я визначив цей етап як найкритичніший, оскільки від якості вхідних даних залежить результат.
-
-- **Підручник**: Я вирішив взяти підручник з Всесвітньої історії за 11 клас, оскільки там дуже багато різих тем, з чим буде цікавіше працювати. Завантажив я файл у форматі docx, який потім переформатував в звичайний txt формат, оскільки він дозволив мені автоматично позбутися складного форматування, зображень, колонтитулів та деяких прихованих символів, які ускладнювали обробку тексту та розривали реченння.
-- **Завантаження:** Я використав `TextLoader` для зчитування текстового файлу підручника.
-- **Нормалізація:** Я написав власний пайплайн очищення тексту на базі регулярних виразів (RegEx), який виконує наступні дії:
-  - Видаляє м'які переноси `\xad`, нерозривні пробіли `\xa0` та маркери.
-  - З'єднує слова, які були розірвані переносом у вихідному файлі (наприклад, `демо- кратія` → `демократія`).
-  - Відновлює цілісність речень, які були штучно розірвані символом нового рядка.
-  - Прибирав зайві порожні рядки та зайві пробіли.
-
-### 2. Chunking (Сегментація тексту)
-
-Для забезпечення ефективного пошуку я налаштував розбиття великого масиву тексту на менші логічні блоки.
-
-- **Метод:** Я обрав `RecursiveCharacterTextSplitter`.
-- **Налаштування:** Я експериментальним шляхом встановив розмір чанка (chunk size) у **1200 символів**, оскільки речення можуть бути великі по основному змісту, та задав перекриття (overlap) у **300 символів**.
-- **Мета:** Я додав перекриття, щоб гарантувати, що важливий контекст не загубиться на стику двох фрагментів.
-
-### 3. Embedding & Indexing (Векторизація та індексація)
-
-На цьому етапі я перетворив текстові фрагменти на математичні вектори.
-
-- **Модель:** Спочатку я пробував використовувати модель `all-MiniLM-L6-v2`, але як виявилося що вона погано розуміє український контекст, тому я замінив її на мультимовну `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
-- **Обґрунтування:** Я відмовився від стандартних моделей (`all-MiniLM-L6-v2`), оскільки виявив, що вони погано розуміють українську семантику. Обрана мною мультимовна модель забезпечила високу точність.
-- **Сховище:** Я використав локальну базу даних **ChromaDB**, що дозволило мені реалізувати швидкий пошук без залежності від зовнішніх серверів.
-
-### 4. Retrieval (Пошук релевантного контексту)
-
-- Коли користувач вводить запит, моя система перетворює його на вектор.
-- Я налаштував пошук **10 найближчих векторів** у базі даних.
-- Я збільшив кількість фрагментів з `k=5` до `k=10`, щоб вирішити проблему "розірваного контексту", коли відповідь на складне питання розкидана по кількох абзацах.
-
-### 5. Generation (Генерація відповіді)
-
-- **LLM:** Я підключив модель Llama 3.1-8b-instant через швидкісний API Groq відповідно за API ключем.
-- **Prompt Engineering:** Я розробив суворий системний промпт ("Strict Teacher Persona"). Я заборонив моделі використовувати зовнішні знання, щоб уникнути галюцинацій. Якщо відповіді немає у знайдених мною фрагментах, бот зобов'язаний повідомити про це.
-
-## Виклики та технічні рішення
-
-У процесі розробки я зіткнувся з низкою проблем, які успішно вирішив:
-
-### Проблема №1: "Брудний" текст після конвертації
-
-**Опис:** Я спочатку пробував працювати з docx форматом, але як виявилося, що цей формат у електронник підручниках має дуже багато невидимих знаків, переносів, які важче замінити через ті самі невидимі символи, також має таблиці, картинки, гіперпосилання і дублікати рядків. Отже, згодом я перейшов на txt формат, який мав з усього цього лише переноси, але які легко замінити Regex і кілька легко усуваємих нюансів. Отже, перше що я помітив, що вхідний текст містив дуже багато розірваних слів (наприкалд `по- літичний`) та розриви речень, через що пошук не знаходив ключові терміни.
-
-**Моє рішення:** Я розробив модуль `clean_text`, використовуючи `unicodedata.normalize` та набір RegEx-патернів, завдяки чому я повністю відновив структуру мови перед індексацією.
-
-### Проблема №2: Мовний бар'єр моделей
-
-**Опис:** Мої початкові тести з моделлю `all-MiniLM-L6-v2` показали низьку релевантність. На запит про "Холодну війну" система знаходила випадкові абзаци, або взаглі знайти лише з усіх один підходящий більш-менш.
-**Моє рішення:** Я провів дослідження та інтегрував спеціалізовану мультимовну модель `paraphrase-multilingual-MiniLM-L12-v2`, що кардинально покращило якість пошуку українською мовою, оскільки вже абзаців знаходила декілька і які чітко несуть суть.
-
-### Проблема №3: "Тунельний зір" бота
-
-**Опис:** Я виявив, що бот іноді не давав повної відповіді, якщо речення обривалося в кінці чанка.
-**Моє рішення:**
-
-1.  Я збільшив параметр `chunk_overlap` до 300 символів (можна навіть пробувати трохи більше, оскільки речення по змісту дійсно великі іноді).
-2.  Я розширив контекстне вікно, збільшивши кількість документів (`k`) з 3 до 5, що дозволило моделі "бачити" ширшу картину подій.
-
----
-
-## Можливості для вдосконалення
-
-У майбутньому можна було б розширити функціонал системи:
-
-1.  **Hybrid Search:** Наприкалд впровадити `EnsembleRetriever` для поєднання векторного пошуку з пошуком за ключовими словами, щоб подивитися чи покращиться знаходження точного змісту.
-2.  **Conversational Memory:** Можна розширити бота, в плані щоб додати історію чату в контекст, щоб бот пам'ятав попередні запитання, або щоб можна було ставити уточнювальні запитання.
-
----
-
-## 📦 Встановлення та запуск
-
-Для розгортання проекту необхідно запустити два незалежні сервіси: Бекенд (FastAPI/Python) та Фронтенд (React).
-
-## 1. Підготовка середовища
-
-Перш ніж розпочати, переконайтеся, що у вас встановлені Python (3.10+) та Node.js (з npm).
-
-### 1. Перехід у папку бекенду:
-
-`cd RAG-Chatbot/backend`
-
-### 2. Створення та активація віртуального середовища (venv):
-
-```
-# Створення
-python -m venv venv
-# Активація (для Windows PowerShell)
-.\venv\Scripts\activate
+```mermaid
+flowchart LR
+  A["Question<br/>in Ukrainian"]:::warm --> B["Search by meaning<br/>MiniLM, Chroma"]:::soft --> C["10 closest<br/>passages"]:::soft --> D["Language model<br/>Groq"]:::soft --> E["Answer and<br/>5 sources"]:::cool
+  E ~~~ F[" "]:::gap ~~~ G[" "]:::gap
+  classDef warm fill:#0C0F18,stroke:#FF4A1C,color:#F4F6FF
+  classDef soft fill:#0C0F18,stroke:#FFB35C,color:#F4F6FF
+  classDef cool fill:#0C0F18,stroke:#2F6BFF,color:#F4F6FF
+  classDef gap fill:none,stroke:none
 ```
 
-### 3. Створіть файл `.env` у папці `backend` і додайте ваш ключ або можете використати мій в коді .env:
+This is called RAG, retrieval-augmented generation: first find the right passages, then let the model answer from them.
 
-```env
-GROQ_API_KEY=gsk_your_key_here
+| Step | What happens | Where |
+|---|---|---|
+| Clean | Joins words split by a hyphen at the end of a line, removes list marks and extra spaces | `backend/utils.py` |
+| Split | Cuts every section into passages, at the end of a sentence where it can. The search model reads 128 tokens (pieces of words) and ignores the rest, so a passage is never longer | `backend/ingest.py` |
+| Search | `paraphrase-multilingual-MiniLM-L12-v2` turns text into vectors on your computer, Chroma finds the closest ones | `backend/ingest.py` |
+| Answer | The language model gets the question and 10 passages and is told to answer only from them, or to say that it found nothing | `backend/rag_bot.py` |
+| Show | The page lists the 5 closest passages with the names of their sections | `frontend/src/App.jsx` |
+
+The sources are the passages closest to the question. The model does not point to the one it used, so read them before you trust the answer.
+
+## Run it
+
+You need Python 3.12, and Node 22.12 or newer. Start the server:
+
+```bash
+git clone https://github.com/LatkoArtem/History-RAG-Chatbot
+cd History-RAG-Chatbot
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
+uvicorn main:app --app-dir backend --port 8000
 ```
 
-## 2. Запуск Бекенду (Python/FastAPI)
+The first start downloads the search model from Hugging Face, about 500 MB. No account is needed. When the server says "Application startup complete", start the interface in a second terminal in the same folder:
 
-Бекенд відповідає за RAG-логіку: завантаження даних, індексацію, пошук та генерацію відповіді.
-
-### 1. Встановлення Python-залежностей:
-
-```
-# Встановлює всі бібліотеки з файлу requirements.txt
-pip install -r requirements.txt
+```bash
+cd frontend
+npm ci
+npm run dev
 ```
 
-### 2. Запуск сервера: Сервер запускається у фоновому режимі (за допомогою lifespan) і створює базу даних ChromaDB (векторизація) лише один раз при старті, що значно прискорює подальші запити.
+Open http://localhost:5173 and pick one of the example questions.
 
-`uvicorn main:app --reload`
+### Your own text
 
-Сервер має запуститися на: http://127.0.0.1:8000
+```bash
+python backend/ingest.py path/to/book.docx
+```
 
-## 3. Запуск Фронтенду (React)
+Then restart the server. The command takes `.txt` and `.md` files in UTF-8 and `.docx` files. A new file replaces the previous one. Lines like `# Title` or `§ 7. Title` and Word headings become the names of the sections.
 
-Фронтенд відповідає за користувацький інтерфейс та обробку запитів.
+`--tokens` makes the passages shorter and `--overlap` sets how much neighbouring passages share. The index is in `backend/index`: delete this folder to go back to the demo text.
 
-### 1. Відкрийте другий термінал та перейдіть у папку фронтенду:
+The first version of the project answered from a Ukrainian school textbook on world history. The book is protected by copyright, so this version does not include it.
 
-`cd ../frontend`
+### Answers from a language model
 
-### 2. Встановіть Node-залежності:
+Copy `.env.example` to `.env`, set `GROQ_API_KEY` from [Groq](https://console.groq.com/keys) and restart the server. The default model is `openai/gpt-oss-20b`, `LLM_MODEL` changes it. The question and the 10 passages are then sent to Groq. In demo mode your text and questions stay on your computer.
 
-`npm install`
+The same file explains the other variables: `EMBEDDING_MODEL`, `INDEX_DIR`, `CORS_ORIGINS` and `VITE_API_URL`. If a port is taken, set the new one in two places and restart both:
 
-### 3. Запуск інтерфейсу:
+- Interface: `npm run dev -- --port 5174` and `CORS_ORIGINS=http://localhost:5174`.
+- Server: `--port 8001` in the `uvicorn` command and `VITE_API_URL=http://127.0.0.1:8001`.
 
-`npm run dev`
+## Tests
 
-Фронтенд запуститься на: http://localhost:5173
+From the root of the project, with the same virtual environment:
 
-## 4. Тестування
+```bash
+pip install -r backend/requirements-dev.txt
+python -m pytest
+```
 
-Відкрийте у браузері адресу фронтенду http://localhost:5173.
+They cover the cleaning of the text, `.txt`, `.md` and `.docx` files, the replacement of an index, the search check above and the server over HTTP. The search in the tests uses the real model. GitHub Actions runs them together with the linter and the build of the interface.
 
-Переконайтеся, що бекенд працює, перейшовши за адресою: http://127.0.0.1:8000/docs (інтерфейс Swagger).
+What was checked and how:
 
-І тепер задавайте послідовно питання в інтерфейсі (наприклад, "Що таке план Маршалла?" чи "Які хронологічні межі охоплює початковий етап «холодної війни»?") і перевірте, чи коректно відображаються відповідь та джерела.
+- Demo mode and an own file: in a browser and in the tests.
+- Requests to Groq: only against a local stub server that repeats the format from its documentation. No live request was made for this version.
 
-# РЕЗУЛЬТАТИ:
+## What it does not do yet
 
-![alt text](image.png)
-![alt text](image-1.png)
-![alt text](image-2.png)
+- The quality of the answers from the language model is not measured, and this version was not run with a live Groq key.
+- Demo mode quotes the closest sentences even when the text has no answer to the question.
+- It does not remember the previous question, so every question has to be complete.
+- It searches by meaning only. There is no search by exact words next to it.
+- One text at a time, no PDF. Pictures and footnotes of a DOCX are skipped.
+- There are no accounts and no limit on requests. Run it on your own computer, not on a public server.
