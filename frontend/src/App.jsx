@@ -1,78 +1,112 @@
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+// Запитання до демо-тексту, для власного файлу їх не показуємо
+const EXAMPLES = [
+  "Як постачали їжу місту, коли перекрили дороги?",
+  "Хто першим ступив на Місяць?",
+  "Коли об'єдналася Німеччина?",
+];
+
 function App() {
   const [question, setQuestion] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const chatEndRef = useRef(null);
+  const [status, setStatus] = useState(null); // { book, model } після відповіді сервера
+  const lastQuestionRef = useRef(null);
 
-  // Автопрокрутка вниз
+  // Прокрутка до останнього запитання: відповідь одразу під ним, довгі джерела нижче
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    lastQuestionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [chatHistory]);
 
-  const handleSend = async (e) => {
-    e.preventDefault();
-    if (!question.trim()) return;
+  // Перший запуск сервера завантажує модель пошуку, тому чекаємо, доки він відповість
+  useEffect(() => {
+    let timer;
+    const ask = () =>
+      fetch(`${API_URL}/status`)
+        .then((response) => (response.ok ? response.json() : Promise.reject()))
+        .then(setStatus)
+        .catch(() => (timer = setTimeout(ask, 3000)));
+    ask();
+    return () => clearTimeout(timer);
+  }, []);
 
-    // Додаємо питання користувача в історію
-    const userMessage = { role: "user", content: question };
-    setChatHistory((prev) => [...prev, userMessage]);
+  const send = async (text) => {
+    setChatHistory((prev) => [...prev, { role: "user", content: text }]);
     setQuestion("");
     setIsLoading(true);
 
+    let botMessage;
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat", {
+      const response = await fetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: userMessage.content }),
+        body: JSON.stringify({ question: text }),
       });
-
-      const data = await response.json();
-
-      // Додаємо відповідь бота
-      const botMessage = {
-        role: "bot",
-        content: data.answer,
-        sources: data.sources,
-      };
-      setChatHistory((prev) => [...prev, botMessage]);
-    } catch (error) {
-      console.error("Error:", error);
-      setChatHistory((prev) => [...prev, { role: "bot", content: "❌ Помилка з'єднання з сервером." }]);
-    } finally {
-      setIsLoading(false);
+      const data = await response.json().catch(() => ({}));
+      botMessage = response.ok
+        ? { role: "bot", content: data.answer, sources: data.sources }
+        : { role: "bot", content: typeof data.detail === "string" ? data.detail : "Сервер не зміг відповісти." };
+    } catch {
+      botMessage = { role: "bot", content: "Немає з'єднання із сервером." };
     }
+    setChatHistory((prev) => [...prev, botMessage]);
+    setIsLoading(false);
   };
+
+  const isDemo = status && !status.model;
 
   return (
     <div className="app-container">
       <header className="chat-header">
-        <h1>History AI Tutor</h1>
+        <h1>History RAG</h1>
+        <p>
+          {!status && "Сервер ще не відповідає. Перший запуск завантажує модель пошуку, це може тривати кілька хвилин."}
+          {status && (status.book ? `Текст: ${status.book}` : "Текст: короткий огляд історії після 1945 року, написаний для демо")}
+        </p>
       </header>
 
-      <div className="chat-window">
+      {isDemo && (
+        <p className="demo-note">
+          Демо-режим: немає ключа GROQ_API_KEY, тому відповідь складено з найближчих речень тексту, слово в слово.
+        </p>
+      )}
+
+      <div className="chat-window" aria-live="polite">
         {chatHistory.length === 0 && (
           <div className="welcome-message">
             <h2>Привіт! Я твій помічник з історії.</h2>
-            <p>Введи своє запитання в поле нижче, і я знайду відповідь у підручнику.</p>
-            {/* Блок suggestions видалено */}
+            <p>Введи запитання в поле нижче, і я знайду відповідь у тексті.</p>
+            {status && !status.book && (
+              <div className="suggestions">
+                {EXAMPLES.map((example) => (
+                  <button key={example} onClick={() => send(example)}>
+                    {example}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {chatHistory.map((msg, index) => (
-          <div key={index} className={`message ${msg.role}`}>
+          <div key={index} className={`message ${msg.role}`} ref={msg.role === "user" ? lastQuestionRef : null}>
             <div className="message-bubble">
               <p>{msg.content}</p>
 
               {/* Блок джерел (тільки для бота) */}
-              {msg.sources && msg.sources.length > 0 && (
+              {msg.sources && (
                 <div className="sources-box">
-                  <strong>Джерела (з підручника):</strong>
+                  <strong>Джерела, найближчі уривки тексту:</strong>
                   <ul>
-                    {msg.sources.map((src, idx) => (
-                      <li key={idx}>...{src}</li>
+                    {msg.sources.map((source, idx) => (
+                      <li key={idx}>
+                        {source.section && <b>{source.section}</b>}
+                        {source.text}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -90,19 +124,26 @@ function App() {
             </div>
           </div>
         )}
-        <div ref={chatEndRef} />
       </div>
 
-      <form onSubmit={handleSend} className="input-area">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(question.trim());
+        }}
+        className="input-area"
+      >
         <input
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Напишіть запитання..."
+          aria-label="Запитання"
+          maxLength={500}
           disabled={isLoading}
         />
-        <button type="submit" disabled={isLoading || !question.trim()}>
-          {isLoading ? "..." : "Відправити"}
+        <button type="submit" disabled={isLoading || !status || !question.trim()}>
+          Відправити
         </button>
       </form>
     </div>

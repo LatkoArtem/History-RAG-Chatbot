@@ -31,6 +31,24 @@ body {
   background-color: #252525;
 }
 
+.chat-header h1 {
+  margin: 0;
+  font-size: 1.8em;
+}
+
+.chat-header p {
+  margin: 5px 0 0;
+  color: #aaa;
+}
+
+.demo-note {
+  margin: 0;
+  padding: 10px 20px;
+  background-color: #4a3b12;
+  color: #ffe9a8;
+  font-size: 0.9em;
+}
+
 .chat-window {
   flex: 1;
   padding: 20px;
@@ -58,6 +76,11 @@ body {
   border-radius: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-bubble p {
+  margin: 0;
 }
 
 .user .message-bubble {
@@ -82,7 +105,8 @@ body {
 
 .sources-box ul {
   list-style-type: none;
-  margin-top: 5px;
+  margin: 5px 0 0;
+  padding: 0;
 }
 
 .sources-box li {
@@ -90,7 +114,11 @@ body {
   padding: 5px 10px;
   margin-bottom: 5px;
   border-radius: 5px;
-  font-style: italic;
+}
+
+.sources-box li b {
+  display: block;
+  color: #e0e0e0;
 }
 
 .input-area {
@@ -102,6 +130,7 @@ body {
 
 input {
   flex: 1;
+  min-width: 0;
   padding: 15px;
   border-radius: 10px;
   border: 1px solid #444;
@@ -113,6 +142,11 @@ input {
 
 input:focus {
   border-color: #007bff;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid #80bdff;
 }
 
 button {
@@ -137,7 +171,7 @@ button:disabled {
 .welcome-message {
   text-align: center;
   margin-top: 50px;
-  color: #888;
+  color: #aaa;
 }
 
 .suggestions {
