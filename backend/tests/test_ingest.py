@@ -30,12 +30,19 @@ def test_docx_with_headings_and_table(tmp_path):
     document = docx.Document()
     document.add_heading("Стародавній Рим", 1)
     document.add_paragraph("За легендою, місто за\u00adснували у 753\u00a0році до н. е.")
-    table = document.add_table(1, 3)
+    table = document.add_table(4, 3)
     table.cell(0, 0).merge(table.cell(0, 1)).text = "Перший імператор"
     table.cell(0, 2).text = "Октавіан Август"
+    # однакові й порожні клітинки лишаються на своїх місцях, рядок без тексту зникає
+    for column, text in enumerate(["Легіонів", "28", "28"]):
+        table.cell(1, column).text = text
+    table.cell(3, 2).text = "25"
+    document.add_heading("Порожня таблиця", 1)
+    document.add_table(2, 2)
     document.save(tmp_path / "Рим.docx")
     assert ingest.split_sections(ingest.read_text(tmp_path / "Рим.docx")) == [
-        ("Стародавній Рим", "За легендою, місто заснували у 753 році до н. е.\n\nПерший імператор | Октавіан Август")]
+        ("Стародавній Рим", "За легендою, місто заснували у 753 році до н. е.\n\n"
+                            "Перший імператор | Октавіан Август\n\nЛегіонів | 28 | 28\n\n| | 25")]
 
 
 def test_model_reads_every_passage_to_the_end(tmp_path, embeddings):
@@ -107,3 +114,11 @@ def test_command_with_options(tmp_path, monkeypatch, capsys, embeddings):
     ingest.main()
     assert "book.txt: 3" in capsys.readouterr().out
     assert search(embeddings, "міст")[0].page_content == "Друге речення про міст."
+
+
+def test_neighbouring_passages_share_the_overlap(tmp_path, monkeypatch, embeddings):
+    path = write(tmp_path / "book.txt", "Перше речення про замок. Друге речення про міст. Третє речення про млин.")
+    monkeypatch.setattr(sys, "argv", ["ingest.py", str(path), "--tokens", "20", "--overlap", "12"])
+    ingest.main()
+    assert ingest.open_index(embeddings)[0].get()["documents"] == [
+        "Перше речення про замок. Друге речення про міст.", "Друге речення про міст. Третє речення про млин."]

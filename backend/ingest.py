@@ -43,8 +43,11 @@ def read_text(path):
     blocks = []
     for block in docx.Document(path).iter_inner_content():
         if isinstance(block, Table):
-            # об'єднана клітинка повторюється в кожному стовпці, dict прибирає повтори
-            blocks += [" | ".join(dict.fromkeys(cell.text for cell in row.cells)) for row in block.rows]
+            for row in block.rows:
+                # Об'єднана клітинка повторюється в кожному стовпці. Однаковий текст буває і в різних, тому порівнюємо самі клітинки
+                cells = {cell._tc: cell.text for cell in row.cells}.values()
+                if any(text.strip() for text in cells):
+                    blocks.append(" | ".join(cells))
         elif block.text.strip():
             heading = block.style.name.startswith(("Heading", "Title"))
             blocks.append(f"# {' '.join(block.text.split())}" if heading else block.text)
