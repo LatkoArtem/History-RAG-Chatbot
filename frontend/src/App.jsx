@@ -22,17 +22,26 @@ function App() {
     lastQuestionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [chatHistory]);
 
-  // Перший запуск сервера завантажує модель пошуку, тому чекаємо, доки він відповість
+  // На початку й після кожної відповіді: сервер могли перезапустити з іншим текстом чи ключем.
+  // Якщо він мовчить (перший запуск завантажує модель пошуку), питаємо, доки відповість
   useEffect(() => {
+    if (isLoading) return;
     let timer;
-    const ask = () =>
-      fetch(`${API_URL}/status`)
-        .then((response) => (response.ok ? response.json() : Promise.reject()))
-        .then(setStatus)
-        .catch(() => (timer = setTimeout(ask, 3000)));
+    let stopped = false;
+    const ask = async () => {
+      const next = await fetch(`${API_URL}/status`)
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+      if (stopped) return;
+      setStatus(next);
+      if (!next) timer = setTimeout(ask, 3000);
+    };
     ask();
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [isLoading]);
 
   const send = async (text) => {
     setChatHistory((prev) => [...prev, { role: "user", content: text }]);
@@ -64,7 +73,7 @@ function App() {
       <header className="chat-header">
         <h1>History RAG</h1>
         <p>
-          {!status && "Сервер ще не відповідає. Перший запуск завантажує модель пошуку, це може тривати кілька хвилин."}
+          {!status && "Сервер не відповідає. Перший запуск завантажує модель пошуку, це може тривати кілька хвилин."}
           {status && (status.book ? `Текст: ${status.book}` : "Текст: короткий огляд історії після 1945 року, написаний для демо")}
         </p>
       </header>

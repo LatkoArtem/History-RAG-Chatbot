@@ -76,15 +76,15 @@ Open http://localhost:5173 and pick one of the example questions.
 python backend/ingest.py path/to/book.docx
 ```
 
-Then restart the server. The command takes `.txt` and `.md` files in UTF-8 and `.docx` files. A new file replaces the previous one. Lines like `# Title` or `§ 7. Title` and Word headings become the names of the sections.
+Then restart the server and reload the page. The command takes `.txt` and `.md` files in UTF-8 and `.docx` files. A new file replaces the previous one. Lines like `# Title` or `§ 7. Title` and Word headings become the names of the sections.
 
-`--tokens` makes the passages shorter and `--overlap` sets how much neighbouring passages share. The index is in `backend/index`: delete this folder to go back to the demo text.
+`--tokens` makes the passages shorter and `--overlap` sets how much neighbouring passages share. The index is in `backend/index`. To go back to the demo text, stop the server, delete this folder and start the server again.
 
 The first version of the project answered from a Ukrainian school textbook on world history. The book is protected by copyright, so this version does not include it.
 
 ### Answers from a language model
 
-Copy `.env.example` to `.env`, set `GROQ_API_KEY` from [Groq](https://console.groq.com/keys) and restart the server. The default model is `openai/gpt-oss-20b`, `LLM_MODEL` changes it. The question and the 10 passages are then sent to Groq. In demo mode your text and questions stay on your computer.
+Copy `.env.example` to `.env`, set `GROQ_API_KEY` from [Groq](https://console.groq.com/keys), restart the server and reload the page. The default model is `openai/gpt-oss-20b`, `LLM_MODEL` changes it. The question and the 10 passages are then sent to Groq. In demo mode your text and questions stay on your computer.
 
 The same file explains the other variables: `EMBEDDING_MODEL`, `INDEX_DIR`, `CORS_ORIGINS` and `VITE_API_URL`. If a port is taken, set the new one in two places and restart both:
 
@@ -113,5 +113,5 @@ What was checked and how:
 - Demo mode quotes the closest sentences even when the text has no answer to the question.
 - It does not remember the previous question, so every question has to be complete.
 - It searches by meaning only. There is no search by exact words next to it.
-- One text at a time, no PDF. Pictures and footnotes of a DOCX are skipped.
+- One text at a time, no PDF. In a DOCX it reads the paragraphs and tables of the page itself. Pictures, footnotes, headers and footers, text boxes, content controls, tables inside other tables and text added with Track Changes but not accepted yet are skipped.
 - There are no accounts and no limit on requests. Run it on your own computer, not on a public server.
