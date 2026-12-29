@@ -19,7 +19,7 @@ Answers questions about a history text and quotes the sentence the answer comes 
 
 The previous version always quoted the closest sentences, so it never said that the text has no answer. The questions are in [backend/demo/questions.json](backend/demo/questions.json). The limit for "no answer" was chosen on the part called `tune`, 36 questions per language. The 24 questions of the part `test` above were written before that and run once, after the limit was fixed. Output: [results/answers.txt](results/answers.txt), made by `python backend/check_answers.py test`. The demo text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure answers from a language model.
 
-<img src="assets/screens/answer.webp" alt="A conversation in English. The question who was the first to step on the Moon, and the answer: a sentence in quotation marks with the label 1, The space race. The panel Sources on the right shows that passage with the quoted sentence highlighted, and four more passages that were read" width="100%">
+<img src="assets/screens/answer.webp" alt="A conversation in English. The question who was the first to step on the Moon, and the answer: a sentence in quotation marks with the label 1, The space race. The panel Sources on the right shows that passage with the quoted sentence highlighted, and below it the other passages that were read" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
