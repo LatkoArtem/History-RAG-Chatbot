@@ -46,7 +46,7 @@ def test_a_name_that_is_not_in_the_text_means_no_answer():
     assert unknown_names("Хто воював у В'єтнамі та Кореї?", "Війна в Корея.") == ["В'єтнамі"]
     assert unknown_names("Що сталося з Розою?", "Роза Паркс") == [] == unknown_names("Скільки дала Америка?", "американська допомога")
     assert unknown_names("Коли обрали президента ПАР?", "Африка") == []  # скорочення в тексті часто розписане
-    assert unknown_names("Who led Vietnam after King’s speech?", "king of France") == ["Vietnam"]
+    assert unknown_names("Who led Vietnam after King’s speech? And Vietnam?", "king of France") == ["Vietnam"]
 
 
 def test_model_text_is_tied_to_sentences_of_the_sources():

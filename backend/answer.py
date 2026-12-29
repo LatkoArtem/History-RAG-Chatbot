@@ -26,7 +26,7 @@ def unknown_names(question, text):
         return any(word[:3] == name[:3] and word.startswith(name[:-2][:5]) and abs(len(word) - len(name)) <= 2
                    or word.startswith(name.lower()[:5]) for word in words)
 
-    return [name for name in names if not known(name)]
+    return [name for name in dict.fromkeys(names) if not known(name)]
 
 
 def best(scores):
@@ -34,7 +34,8 @@ def best(scores):
 
 
 def answer(question, text, has_model):
-    """Крок за кроком будує {"answer", "sources"}. Без відповіді в тексті "answer" дорівнює None.
+    """Крок за кроком будує {"answer", "sources"}. Без відповіді в тексті "answer" дорівнює None,
+    а "unknown" перелічує назви із запитання, яких у тексті немає.
 
     Кроки: ("search", запитання, скільки) -> уривки, ("rank", запитання, тексти) -> оцінки,
     ("write", запитання, уривки) -> текст мовної моделі.
@@ -58,8 +59,9 @@ def answer(question, text, has_model):
         return {"answer": written, "sources": sources}
 
     sources = sources[:SHOWN]
-    if max(scores) < NOT_FOUND or unknown_names(question, text):
-        return {"answer": None, "sources": sources}
+    unknown = unknown_names(question, text)
+    if max(scores) < NOT_FOUND or unknown:
+        return {"answer": None, "sources": sources, "unknown": unknown}
     # Одне речення з двох найкращих уривків, слово в слово. Важить і оцінка речення, і оцінка його уривка
     top = sorted(scores, reverse=True)
     sentences = [(n, s) for n, source in enumerate(sources[:2]) for s in split_sentences(source["text"])]

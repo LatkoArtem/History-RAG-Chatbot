@@ -43,6 +43,7 @@ def test_no_answer_in_the_text(start):
     reply = ask(start(), "Яка столиця Австралії?").json()
     assert reply["answer"] is None and len(reply["sources"]) == 5
     assert not any(source["quotes"] for source in reply["sources"])
+    assert reply["unknown"] == ["Австралії"]  # сторінка пояснює, чого саме в тексті немає
 
 
 def test_file_from_the_page_and_back_to_the_demo(start):

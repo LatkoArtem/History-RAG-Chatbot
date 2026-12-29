@@ -50,7 +50,7 @@ def status(request: Request, lang: Language = "uk") -> Status:
     return Status(book=book.name, model=LLM_MODEL if GROQ_API_KEY else None, passages=book.passages, sections=book.sections)
 
 
-@app.post("/chat")
+@app.post("/chat", response_model_exclude_unset=True)
 def chat(body: ChatRequest, request: Request) -> ChatResponse:
     state = request.app.state
     try:
