@@ -1,162 +1,193 @@
-import { useState, useRef, useEffect } from "react";
-import "./App.css";
+import { useEffect, useRef, useState } from 'react'
+import * as api from './api'
+import lens from './lens.webp'
+import Sources from './Sources'
+import { TEXTS } from './texts'
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const savedLang = () => localStorage.getItem('lang') || (navigator.language.startsWith('uk') ? 'uk' : 'en')
 
-// Запитання до демо-тексту, для власного файлу їх не показуємо
-const EXAMPLES = [
-  "Як постачали їжу місту, коли перекрили дороги?",
-  "Хто першим ступив на Місяць?",
-  "Що сталося з Розою Паркс в автобусі?",
-];
+export default function App() {
+  const [lang, setLang] = useState(savedLang)
+  const [status, setStatus] = useState(null) // { book, model, sections } після відповіді сервера
+  const [log, setLog] = useState([]) // { question, answer, sources } | { question, error } | { note }
+  const [shown, setShown] = useState(null) // { entry, source }: чиї уривки праворуч і яке джерело натиснули
+  const [question, setQuestion] = useState('')
+  const [busy, setBusy] = useState('') // запитання або назва файлу, над якими йде робота
+  const [progress, setProgress] = useState({})
+  const [view, setView] = useState('talk') // лише для телефона
+  const end = useRef(null)
+  const input = useRef(null)
+  const file = useRef(null)
 
-function App() {
-  const [question, setQuestion] = useState("");
-  const [chatHistory, setChatHistory] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [status, setStatus] = useState(null); // { book, model } після відповіді сервера
-  const lastQuestionRef = useRef(null);
+  const t = TEXTS[lang]
+  const started = log.length > 0 || !!busy
+  const explain = (error) => ({ error: t.errors[error.message] ? error.message : 'other' })
 
-  // Прокрутка до останнього запитання: відповідь одразу під ним, довгі джерела нижче
+  useEffect(() => { api.watchProgress(setProgress) }, [])
   useEffect(() => {
-    lastQuestionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [chatHistory]);
-
-  // На початку й після кожної відповіді: сервер могли перезапустити з іншим текстом чи ключем.
-  // Якщо він мовчить (перший запуск завантажує модель пошуку), питаємо, доки відповість
+    localStorage.setItem('lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+  // Демо-текст свій для кожної мови. Якщо сервер мовчить (перший запуск завантажує моделі), питаємо, доки відповість
+  const book = status?.book
   useEffect(() => {
-    if (isLoading) return;
-    let timer;
-    let stopped = false;
-    const ask = async () => {
-      const next = await fetch(`${API_URL}/status`)
-        .then((response) => (response.ok ? response.json() : null))
-        .catch(() => null);
-      if (stopped) return;
-      setStatus(next);
-      if (!next) timer = setTimeout(ask, 3000);
-    };
-    ask();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [isLoading]);
+    if (book) return
+    let timer
+    let stopped = false
+    const load = () => api.status(lang).then((s) => stopped || setStatus(s), () => { if (!stopped) { setStatus(null); timer = setTimeout(load, 3000) } })
+    load()
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [lang, book])
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [log, busy])
+  useEffect(() => { if (!busy && started && matchMedia('(hover: hover)').matches) input.current?.focus() }, [busy, started]) // на телефоні не відкриваємо клавіатуру самі
 
-  const send = async (text) => {
-    setChatHistory((prev) => [...prev, { role: "user", content: text }]);
-    setQuestion("");
-    setIsLoading(true);
+  const add = (entry) => setLog((all) => [...all, entry])
 
-    let botMessage;
+  async function ask(text) {
+    setQuestion('')
+    setBusy(text)
+    setView('talk')
+    const entry = { question: text, ...(await api.ask(text, lang).catch(explain)) }
+    if (entry.error) setQuestion(text) // запитання лишається в полі, щоб надіслати ще раз
+    else setShown({ entry })
+    add(entry)
+    setBusy('')
+  }
+
+  async function open(chosen) {
+    if (!chosen) return
+    setBusy(t.reading(chosen.name))
+    setView('talk')
     try {
-      const response = await fetch(`${API_URL}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
-      });
-      const data = await response.json().catch(() => ({}));
-      botMessage = response.ok
-        ? { role: "bot", content: data.answer, sources: data.sources }
-        : { role: "bot", content: typeof data.detail === "string" ? data.detail : "Сервер не зміг відповісти." };
-    } catch {
-      botMessage = { role: "bot", content: "Немає з'єднання із сервером." };
+      const next = await api.openFile(chosen)
+      setStatus(next)
+      setShown(null)
+      add({ note: t.opened(next.book, next.passages) })
+    } catch (error) {
+      add(explain(error))
     }
-    setChatHistory((prev) => [...prev, botMessage]);
-    setIsLoading(false);
-  };
+    setProgress({ load: 1 })
+    setBusy('')
+  }
 
-  const isDemo = status && !status.model;
+  async function close() {
+    setBusy(t.closeFile)
+    try {
+      setStatus(await api.closeFile(lang))
+      setShown(null)
+      add({ note: t.closed })
+    } catch (error) {
+      add(explain(error))
+    }
+    setBusy('')
+  }
+
+  function show(entry, source) {
+    setShown({ entry, source })
+    setView('sources')
+  }
+
+  const loading = api.IN_BROWSER && !(progress.load >= 1)
+  const share = loading ? progress.load : progress.read
+  const fileButton = (
+    <button className="quiet" disabled={!status || !!busy} title={t.fileTypes} aria-label={t.openFile} onClick={() => file.current.click()}>
+      <span className="long">{t.openFile}</span><span className="short">{t.openFileShort}</span>
+    </button>
+  )
 
   return (
-    <div className="app-container">
-      <header className="chat-header">
-        <h1>History RAG</h1>
-        <p>
-          {!status && "Сервер не відповідає. Перший запуск завантажує модель пошуку, це може тривати кілька хвилин."}
-          {status && (status.book ? `Текст: ${status.book}` : "Текст: короткий огляд історії після 1945 року, написаний для демо")}
-        </p>
+    <div className={`app ${started ? 'work' : 'start'}`} data-view={view}>
+      <header>
+        <strong className="name">History RAG</strong>
+        <span className="book" title={book}>{book || t.demoText}</span>
+        {book ? (
+          <button className="quiet" disabled={!!busy} aria-label={t.closeFile} onClick={close}>
+            <span className="long">{t.closeFile}</span><span className="short">{t.closeFileShort}</span>
+          </button>
+        ) : fileButton}
+        <input ref={file} type="file" accept=".txt,.md,.docx" hidden onChange={(e) => { open(e.target.files[0]); e.target.value = '' }} />
+        <button className="quiet lang" lang={lang === 'uk' ? 'en' : 'uk'} onClick={() => setLang(lang === 'uk' ? 'en' : 'uk')}>{t.other}</button>
+        {started && (
+          <nav aria-label="History RAG">
+            <button aria-pressed={view === 'talk'} onClick={() => setView('talk')}>{t.talk}</button>
+            <button aria-pressed={view === 'sources'} onClick={() => setView('sources')}>{t.sources}</button>
+          </nav>
+        )}
       </header>
 
-      {isDemo && (
-        <p className="demo-note">
-          Демо-режим: немає ключа GROQ_API_KEY, тому відповідь складено з найближчих речень тексту, слово в слово.
-        </p>
-      )}
-
-      <div className="chat-window" aria-live="polite">
-        {chatHistory.length === 0 && (
-          <div className="welcome-message">
-            <h2>Привіт! Я ваш помічник з історії.</h2>
-            <p>Введіть запитання в поле нижче, і я знайду відповідь у тексті.</p>
-            {status && !status.book && (
-              <div className="suggestions">
-                {EXAMPLES.map((example) => (
-                  <button key={example} onClick={() => send(example)}>
-                    {example}
-                  </button>
-                ))}
+      <main>
+        <section className="talk" aria-label={t.talk}>
+          <div className="log" role={started ? 'log' : undefined} tabIndex={started ? 0 : undefined} aria-label={started ? t.talk : undefined}>
+            <h1 className={started ? 'hidden' : undefined}>{t.headline}</h1>
+            {!started && <p className="lead">{t.intro}</p>}
+            {log.map((entry, i) => <Entry key={i} t={t} entry={entry} active={shown?.entry === entry} onShow={show} />)}
+            {busy && (
+              <div className="entry" role="status">
+                <h2>{busy}</h2>
+                <p className="soft">{loading ? t.loading : progress.read < 1 ? t.readingHint : t.searching}</p>
+                {share < 1 && <progress value={share || 0} aria-label={loading ? t.loading : busy} />}
+                {loading && <p className="soft small">{t.loadingOnce}</p>}
               </div>
             )}
+            <div ref={end} />
           </div>
-        )}
 
-        {chatHistory.map((msg, index) => (
-          <div key={index} className={`message ${msg.role}`} ref={msg.role === "user" ? lastQuestionRef : null}>
-            <div className="message-bubble">
-              <p>{msg.content}</p>
-
-              {/* Блок джерел (тільки для бота) */}
-              {msg.sources && (
-                <div className="sources-box">
-                  <strong>Джерела, найближчі уривки тексту:</strong>
-                  <ul>
-                    {msg.sources.map((source, idx) => (
-                      <li key={idx}>
-                        {source.section && <b>{source.section}</b>}
-                        {source.text}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {!book && (
+            <div className="chips">
+              {(started ? [] : t.examples).map((example) => <button key={example} disabled={!status || !!busy} onClick={() => ask(example)}>{example}</button>)}
+              {!started && <button disabled={!status || !!busy} onClick={() => ask(t.missing)}>{t.missing} <span className="soft">({t.missingHint})</span></button>}
             </div>
-          </div>
-        ))}
+          )}
+          <form onSubmit={(e) => { e.preventDefault(); if (question.trim() && !busy) ask(question.trim()) }}>
+            <input ref={input} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t.question} aria-label={t.question} maxLength={500} autoComplete="off" />
+            <button className="primary" disabled={!status || !!busy || !question.trim()}>{t.ask}</button>
+          </form>
+          {!started && (
+            <footer>
+              <p>{!status ? t.errors.offline : api.IN_BROWSER ? t.inBrowser : status.model ? t.withModel(status.model) : t.onServer}</p>
+              <a href="https://github.com/LatkoArtem/History-RAG-Chatbot">{t.code}</a>
+            </footer>
+          )}
+        </section>
 
-        {isLoading && (
-          <div className="message bot">
-            <div className="message-bubble loading">
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-            </div>
-          </div>
+        {shown ? (
+          <Sources t={t} entry={shown.entry} chosen={shown.source} onChoose={(source) => setShown({ ...shown, source })} />
+        ) : (
+          <section className="sources contents">
+            <img src={lens} alt="" width="560" height="529" />
+            <h2>{book || t.demoText}</h2>
+            <p>{!book ? t.demoNote : status.sections.length ? t.ownNote : t.noSections}</p>
+            <ol>{status?.sections.map((section) => <li key={section}>{section}</li>)}</ol>
+          </section>
         )}
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(question.trim());
-        }}
-        className="input-area"
-      >
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Напишіть запитання..."
-          aria-label="Запитання"
-          maxLength={500}
-          disabled={isLoading}
-        />
-        <button type="submit" disabled={isLoading || !status || !question.trim()}>
-          Відправити
-        </button>
-      </form>
+      </main>
     </div>
-  );
+  )
 }
 
-export default App;
+function Entry({ t, entry, active, onShow }) {
+  if (entry.note) return <p className="note">{entry.note}</p>
+  if (entry.error) {
+    return (
+      <div className="entry">
+        {entry.question && <h2>{entry.question}</h2>}
+        <p className="error">{t.errors[entry.error]}</p>
+      </div>
+    )
+  }
+  const { question, answer, sources } = entry
+  return (
+    <div className={`entry ${active ? 'active' : ''}`}>
+      <h2>{question}</h2>
+      {answer ? (
+        <p className="answer">
+          {answer.split(/(\[\d+\])/).map((part, i) => {
+            const n = Number(part.match(/^\[(\d+)\]$/)?.[1])
+            return n ? <button key={i} className="number" aria-label={t.source(n, sources[n - 1].section)} onClick={() => onShow(entry, n)}><span>{n}</span></button> : part
+          })}
+        </p>
+      ) : <p className="answer none">{t.notFound}</p>}
+      <button className="quiet small" onClick={() => onShow(entry)}>{t.show} ({sources.length})</button>
+    </div>
+  )
+}

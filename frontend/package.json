@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@huggingface/transformers": "^4.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

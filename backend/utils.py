@@ -34,6 +34,3 @@ def clean_text(text):
 
     return text.strip()
 
-
-def format_docs(docs):
-    return "\n\n".join(f"[{doc.metadata['section']}]\n{doc.page_content}" for doc in docs)

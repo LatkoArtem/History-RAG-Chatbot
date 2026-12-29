@@ -1,119 +1,77 @@
-"""Будує пошуковий індекс із вашого файлу. Новий файл замінює попередній.
+"""Будує пошуковий індекс із вашого файлу. Новий файл замінює попередній. Те саме робить кнопка на сторінці.
 
     python backend/ingest.py book.docx
 """
 import argparse
 import logging
-import re
 import sys
 from pathlib import Path
 
 import chromadb
-import docx
-from docx.table import Table
 from langchain_chroma import Chroma
+from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import DEMO_TEXT, EMBEDDING_MODEL, INDEX_DIR
-from utils import clean_text
+from config import DEMO_TEXTS, EMBEDDING_MODEL, INDEX_DIR
+from passages import OVERLAP, make_passages
 
 COLLECTION = "book"
-OVERLAP = 30  # токенів
 # Токенізатор попереджає про довгий текст, але ми лише рахуємо токени, щоб його поділити
 logging.getLogger("transformers.tokenization_utils_base").setLevel(logging.ERROR)
-# Заголовок розділу: «# Назва» або «§ 7. Назва» з нового рядка
-HEADING = re.compile(r"(?m)^(?:#{1,6}[^\S\n]+|(?=§[^\S\n]*\d+\.))(\S.*)$")
-# Межа речень: пробіл після крапки, коли далі велика літера або цифра
-SENTENCE_END = r"(?<=[.!?…]) (?=[«\"(]?[А-ЯІЇЄҐA-Z\d])"
-
-
-def read_text(path):
-    """Текст файлу, у якому кожен заголовок починається з «#»."""
-    suffix = path.suffix.lower()
-    if suffix in (".txt", ".md"):
-        try:
-            text = path.read_text(encoding="utf-8-sig")
-        except UnicodeDecodeError:
-            raise ValueError(f"{path.name}: save the file as UTF-8.") from None
-        return re.sub(r"<!--.*?-->", "", text, flags=re.S)
-    if suffix != ".docx":
-        raise ValueError(f"{path.name}: only .txt, .md and .docx files are supported.")
-
-    blocks = []
-    for block in docx.Document(path).iter_inner_content():
-        if isinstance(block, Table):
-            for row in block.rows:
-                # Об'єднана клітинка повторюється в кожному стовпці. Однаковий текст буває і в різних, тому порівнюємо самі клітинки
-                cells = {cell._tc: cell.text for cell in row.cells}.values()
-                if any(text.strip() for text in cells):
-                    blocks.append(" | ".join(cells))
-        elif block.text.strip():
-            heading = block.style.name.startswith(("Heading", "Title"))
-            blocks.append(f"# {' '.join(block.text.split())}" if heading else block.text)
-    return "\n\n".join(blocks)
-
-
-def split_sections(text):
-    """[(назва розділу, очищений текст)]. Розділи без тексту пропущено."""
-    before, *rest = HEADING.split(text)
-    sections = [("", before), *zip(rest[::2], rest[1::2])]
-    return [(clean_text(title), body) for title, raw in sections if (body := clean_text(raw))]
 
 
 def load_embeddings():
     return HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL, encode_kwargs={"normalize_embeddings": True})
 
 
-def make_passages(path, embeddings, tokens=None, overlap=OVERLAP):
-    """Ділить розділи на уривки, які модель пошуку читає цілком.
-
-    Усе, що довше за її межу (128 токенів), модель мовчки відкидає, і знайти відкинуте вже не можна.
-    """
+def make_documents(path, embeddings, tokens=None, overlap=OVERLAP):
     model = embeddings._client  # HuggingFaceEmbeddings не показує токенізатора й межу інакше
-    limit = model.max_seq_length - 2  # два службові токени
-    tokens = tokens or limit
-    if not 0 <= overlap < tokens <= limit:
-        raise ValueError(f"A passage can have up to {limit} tokens, and the overlap must be shorter than the passage.")
-    splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
-        model.tokenizer, chunk_size=tokens, chunk_overlap=overlap,
-        separators=["\n\n", "\n", SENTENCE_END, " ", ""], is_separator_regex=True, keep_separator="end",
-    )
-    sections = split_sections(read_text(path))
-    if not sections:
-        raise ValueError(f"{path.name}: the file has no text.")
-    return splitter.create_documents([body for _, body in sections], [{"section": title} for title, _ in sections])
+    count = lambda text: len(model.tokenizer(text, add_special_tokens=False)["input_ids"])  # noqa: E731
+    passages = make_passages(path, count, model.max_seq_length - 2, tokens, overlap)  # два токени службові
+    return [Document(p["text"], metadata={"section": p["section"]}) for p in passages]
 
 
-def build_index(path, embeddings, tokens=None, overlap=OVERLAP):
+def build_index(path, embeddings, tokens=None, overlap=OVERLAP, name=None):
     """Записує індекс на диск і повертає кількість уривків."""
-    passages = make_passages(path, embeddings, tokens, overlap)
+    documents = make_documents(path, embeddings, tokens, overlap)
     client = chromadb.PersistentClient(str(INDEX_DIR))
     names = [c.name for c in client.list_collections()]
     # Старий індекс зникає лише тоді, коли новий готовий
     if "new" in names:
         client.delete_collection("new")
-    Chroma.from_documents(passages, embeddings, client=client, collection_name="new",
-                          collection_metadata={"book": path.name, "embedding_model": EMBEDDING_MODEL})
-    if COLLECTION in names:
-        # ponytail: Chroma лишає на диску теку старих векторів (близько 13 МБ на підручник), її прибирає видалення INDEX_DIR
-        client.delete_collection(COLLECTION)
+    Chroma.from_documents(documents, embeddings, client=client, collection_name="new",
+                          collection_metadata={"book": name or path.name, "embedding_model": EMBEDDING_MODEL})
+    # ponytail: Chroma лишає на диску теку старих векторів (близько 13 МБ на підручник), її прибирає видалення INDEX_DIR
+    remove_index()
     client.get_collection("new").modify(name=COLLECTION)
-    return len(passages)
+    return len(documents)
 
 
-def open_index(embeddings):
-    """(сховище, назва файлу). Без власного індексу будує в пам'яті індекс демо-тексту."""
+def remove_index():
     if INDEX_DIR.exists():
         client = chromadb.PersistentClient(str(INDEX_DIR))
         if COLLECTION in [c.name for c in client.list_collections()]:
-            info = client.get_collection(COLLECTION).metadata
-            if info["embedding_model"] != EMBEDDING_MODEL:
-                raise RuntimeError(f"The index was built with {info['embedding_model']}. Run ingest.py again.")
-            return Chroma(COLLECTION, embeddings, client=client), info["book"]
-    passages = make_passages(DEMO_TEXT, embeddings)
+            client.delete_collection(COLLECTION)
+
+
+def open_index(embeddings):
+    """(сховище, назва файлу) або None, якщо власного файлу немає."""
+    if not INDEX_DIR.exists():
+        return None
+    client = chromadb.PersistentClient(str(INDEX_DIR))
+    if COLLECTION not in [c.name for c in client.list_collections()]:
+        return None
+    info = client.get_collection(COLLECTION).metadata
+    if info["embedding_model"] != EMBEDDING_MODEL:
+        raise RuntimeError(f"The index was built with {info['embedding_model']}. Run ingest.py again.")
+    return Chroma(COLLECTION, embeddings, client=client), info["book"]
+
+
+def open_demo(embeddings, lang):
+    """Індекс демо-тексту в пам'яті."""
+    documents = make_documents(DEMO_TEXTS[lang], embeddings)
     # Сховища в пам'яті спільні для процесу. Зі сталими ids повторний запуск замінює уривки, а не додає копії
-    return Chroma.from_documents(passages, embeddings, ids=[str(i) for i in range(len(passages))]), None
+    return Chroma.from_documents(documents, embeddings, ids=[str(i) for i in range(len(documents))], collection_name=f"demo-{lang}")
 
 
 def main():

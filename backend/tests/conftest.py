@@ -19,12 +19,19 @@ def embeddings():
     return ingest.load_embeddings()
 
 
+@pytest.fixture(scope="session")
+def ranking():
+    """Справжня модель, яка читає запитання разом з уривком."""
+    return rag_bot.load_ranking()
+
+
 @pytest.fixture(autouse=True)
-def own_index(monkeypatch, tmp_path, embeddings):
+def own_index(monkeypatch, tmp_path, embeddings, ranking):
     """Кожен тест має власну теку індексу і не чіпає індексу розробника."""
     monkeypatch.setattr(ingest, "INDEX_DIR", tmp_path / "index")
     monkeypatch.setattr(ingest, "load_embeddings", lambda: embeddings)
-    monkeypatch.setattr(rag_bot, "load_embeddings", lambda: embeddings)
+    monkeypatch.setattr(main, "load_embeddings", lambda: embeddings)
+    monkeypatch.setattr(main, "load_ranking", lambda: ranking)
 
 
 @pytest.fixture

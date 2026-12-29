@@ -4,6 +4,7 @@ import docx
 import pytest
 
 import ingest
+from passages import read_text, split_sections
 
 
 def write(path, text, encoding="utf-8"):
@@ -18,12 +19,12 @@ def search(embeddings, question):
 
 def test_sections_of_txt_and_md(tmp_path):
     txt = write(tmp_path / "book.txt", "\ufeffПередмова.\n§ 1.\tВступ\nПерший роз- діл.\n§ 2. Порожній\n§\u00a03. Війна\nТретій. Див. § 1 вище.\n§ без номера не є назвою.\n")
-    assert ingest.split_sections(ingest.read_text(txt)) == [
+    assert split_sections(read_text(txt)) == [
         ("", "Передмова."), ("§ 1. Вступ", "Перший розділ."), ("§ 3. Війна", "Третій. Див. § 1 вище.\n§ без номера не є назвою.")]
     md = write(tmp_path / "book.md", "# Книга\n## Розділ\nТекст #1.\n<!-- нотатка\nавтора -->\n")
-    assert ingest.split_sections(ingest.read_text(md)) == [("Розділ", "Текст #1.")]
+    assert split_sections(read_text(md)) == [("Розділ", "Текст #1.")]
     md.write_text("# Розділ\nТекст.", encoding="utf-8-sig")  # Блокнот Windows ставить на початку невидимий знак
-    assert ingest.split_sections(ingest.read_text(md)) == [("Розділ", "Текст.")]
+    assert split_sections(read_text(md)) == [("Розділ", "Текст.")]
 
 
 def test_docx_with_headings_and_table(tmp_path):
@@ -40,7 +41,7 @@ def test_docx_with_headings_and_table(tmp_path):
     document.add_heading("Порожня таблиця", 1)
     document.add_table(2, 2)
     document.save(tmp_path / "Рим.docx")
-    assert ingest.split_sections(ingest.read_text(tmp_path / "Рим.docx")) == [
+    assert split_sections(read_text(tmp_path / "Рим.docx")) == [
         ("Стародавній Рим", "За легендою, місто заснували у 753 році до н. е.\n\n"
                             "Перший імператор | Октавіан Август\n\nЛегіонів | 28 | 28\n\n| | 25")]
 
@@ -48,7 +49,7 @@ def test_docx_with_headings_and_table(tmp_path):
 def test_model_reads_every_passage_to_the_end(tmp_path, embeddings):
     """Модель пошуку читає 128 токенів і мовчки відкидає решту, тому довших уривків бути не може."""
     text = " ".join(f"Подія {i} сталася в місті номер {i * 7} за участю послів." for i in range(300)) + " " + "довге" * 300
-    passages = ingest.make_passages(write(tmp_path / "long.txt", text), embeddings)
+    passages = ingest.make_documents(write(tmp_path / "long.txt", text), embeddings)
     model = embeddings._client
     assert max(len(model.tokenizer(p.page_content)["input_ids"]) for p in passages) <= model.max_seq_length
     together = " ".join(p.page_content for p in passages)

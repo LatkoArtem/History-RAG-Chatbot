@@ -1,26 +1,150 @@
-[
-  {"question": "Хто може заблокувати рішення Ради Безпеки?", "fact": "отримали право вето"},
-  {"question": "Коли набув чинності Статут Об'єднаних Націй?", "fact": "24 жовтня того самого року"},
-  {"question": "Скільки грошей Америка дала на відбудову Європи?", "fact": "13 мільярдів доларів"},
-  {"question": "Чому Польща не отримала американської допомоги?", "fact": "змусив відмовитися країни Східної Європи"},
-  {"question": "Як постачали їжу місту, коли перекрили дороги?", "fact": "повітряним мостом"},
-  {"question": "Коли виникли ФРН і НДР?", "fact": "Того ж року постали дві держави"},
-  {"question": "Що буде, якщо нападуть на одного з членів союзу?", "fact": "вважають нападом на всіх"},
-  {"question": "Хто придушив Празьку весну?", "fact": "війська кількох його учасників"},
-  {"question": "Чи підписали мирний договір Північна і Південна Корея?", "fact": "Мирного договору немає й досі"},
-  {"question": "Хто командував військами ООН у Кореї?", "fact": "Дуглас Макартур"},
-  {"question": "Хто першим ступив на Місяць?", "fact": "Армстронг першим ступив"},
-  {"question": "Як звали першу жінку в космосі?", "fact": "Валентина Терешкова"},
-  {"question": "Через що США і СРСР ледь не почали ядерну війну?", "fact": "радянські пускові установки"},
-  {"question": "Коли з'явився прямий зв'язок між Вашингтоном і Москвою?", "fact": "відкрили пряму лінію"},
-  {"question": "Скільки африканських країн здобули незалежність у 1960 році?", "fact": "сімнадцять африканських держав"},
-  {"question": "Хто став президентом після перших загальних виборів у ПАР?", "fact": "Нельсон Мандела"},
-  {"question": "Що сталося з Розою Паркс в автобусі?", "fact": "Роза Паркс відмовилася"},
-  {"question": "Хто сказав «Я маю мрію»?", "fact": "Мартін Лютер Кінг виголосив"},
-  {"question": "Коли евакуювали Прип'ять?", "fact": "вивезли лише 27 квітня"},
-  {"question": "Коли зупинили останній реактор атомної станції?", "fact": "15 грудня 2000 року"},
-  {"question": "Навіщо посеред Берліна збудували стіну?", "fact": "Щоб зупинити втечі"},
-  {"question": "Коли об'єдналася Німеччина?", "fact": "3 жовтня 1990 року"},
-  {"question": "Скільки людей підтримали незалежність України на референдумі?", "fact": "понад 90 відсотків"},
-  {"question": "Хто був першим президентом України?", "fact": "Леоніда Кравчука"}
-]
+{
+ "uk": {
+  "tune": {
+   "answered": [
+    {"question": "Хто може заблокувати рішення Ради Безпеки?", "fact": "отримали право вето"},
+    {"question": "Коли набув чинності Статут Об'єднаних Націй?", "fact": "24 жовтня того самого року"},
+    {"question": "Скільки грошей Америка дала на відбудову Європи?", "fact": "13 мільярдів доларів"},
+    {"question": "Чому Польща не отримала американської допомоги?", "fact": "змусив відмовитися країни Східної Європи"},
+    {"question": "Як постачали їжу місту, коли перекрили дороги?", "fact": "повітряним мостом"},
+    {"question": "Коли виникли ФРН і НДР?", "fact": "Того ж року постали дві держави"},
+    {"question": "Що буде, якщо нападуть на одного з членів союзу?", "fact": "вважають нападом на всіх"},
+    {"question": "Хто придушив Празьку весну?", "fact": "війська кількох його учасників"},
+    {"question": "Чи підписали мирний договір Північна і Південна Корея?", "fact": "Мирного договору немає й досі"},
+    {"question": "Хто командував військами ООН у Кореї?", "fact": "Дуглас Макартур"},
+    {"question": "Хто першим ступив на Місяць?", "fact": "Армстронг першим ступив"},
+    {"question": "Як звали першу жінку в космосі?", "fact": "Валентина Терешкова"},
+    {"question": "Через що США і СРСР ледь не почали ядерну війну?", "fact": "радянські пускові установки"},
+    {"question": "Коли з'явився прямий зв'язок між Вашингтоном і Москвою?", "fact": "відкрили пряму лінію"},
+    {"question": "Скільки африканських країн здобули незалежність у 1960 році?", "fact": "сімнадцять африканських держав"},
+    {"question": "Хто став президентом після перших загальних виборів у ПАР?", "fact": "Нельсон Мандела"},
+    {"question": "Що сталося з Розою Паркс в автобусі?", "fact": "Роза Паркс відмовилася"},
+    {"question": "Хто сказав «Я маю мрію»?", "fact": "Мартін Лютер Кінг виголосив"},
+    {"question": "Коли евакуювали Прип'ять?", "fact": "вивезли лише 27 квітня"},
+    {"question": "Коли зупинили останній реактор атомної станції?", "fact": "15 грудня 2000 року"},
+    {"question": "Навіщо посеред Берліна збудували стіну?", "fact": "Щоб зупинити втечі"},
+    {"question": "Коли об'єдналася Німеччина?", "fact": "3 жовтня 1990 року"},
+    {"question": "Скільки людей підтримали незалежність України на референдумі?", "fact": "понад 90 відсотків"},
+    {"question": "Хто був першим президентом України?", "fact": "Леоніда Кравчука"}
+   ],
+   "missing": [
+    "Коли почалася війна у В'єтнамі?",
+    "Хто був прем'єр-міністром Великої Британії під час Суецької кризи?",
+    "Скільки коштувала програма «Аполлон»?",
+    "Хто написав Загальну декларацію прав людини?",
+    "У якому місті народився Юрій Гагарін?",
+    "Коли Китай став комуністичним?",
+    "Хто переміг у битві під Полтавою?",
+    "Скільки людей загинуло в Корейській війні?",
+    "Коли запровадили євро?",
+    "Як звали дружину Мартіна Лютера Кінга?",
+    "Яка столиця Австралії?",
+    "Коли Індія здобула незалежність?"
+   ]
+  },
+  "test": {
+   "answered": [
+    {"question": "У якому місті підписали Статут ООН?", "fact": "в Сан-Франциско"},
+    {"question": "Хто запропонував програму відбудови Європи?", "fact": "Джордж Маршалл виступив"},
+    {"question": "Коли закінчилася блокада Західного Берліна?", "fact": "12 травня 1949 року блокаду зняли"},
+    {"question": "Коли припинив існування Варшавський договір?", "fact": "Блок розпустили 1 липня 1991 року"},
+    {"question": "Де підписали перемир'я в Кореї?", "fact": "в Пханмунджомі"},
+    {"question": "Скільки хвилин летів Гагарін?", "fact": "108 хвилин"},
+    {"question": "Хто створив радянські ракети?", "fact": "Сергій Корольов"},
+    {"question": "Що США пообіцяли в обмін на вивезення ракет із Куби?", "fact": "пообіцяли не нападати на Кубу"},
+    {"question": "Коли закінчилася війна в Алжирі?", "fact": "з 1954 до 1962 року"},
+    {"question": "Де вбили Мартіна Лютера Кінга?", "fact": "в Мемфісі"},
+    {"question": "Чим накрили зруйнований реактор у 2016 році?", "fact": "накрили новою аркою"},
+    {"question": "Хто помилково сказав, що кордон НДР відкрито?", "fact": "Гюнтер Шабовскі"}
+   ],
+   "missing": [
+    "Хто очолював Югославію після війни?",
+    "Коли радянські війська вийшли з Афганістану?",
+    "Скільки важив перший супутник?",
+    "Який архітектор спроєктував Берлінський мур?",
+    "Скільки людей захворіло через аварію на Чорнобильській станції?",
+    "Хто був першим генеральним секретарем ООН?",
+    "Коли Іспанія вступила до НАТО?",
+    "Де поховали Нельсона Манделу?",
+    "Хто винайшов вакцину проти поліомієліту?",
+    "Коли розпалася Османська імперія?",
+    "Скільки тривала війна за Фолклендські острови?",
+    "Як назвали угоду, яка завершила війну в Боснії?"
+   ]
+  }
+ },
+ "en": {
+  "tune": {
+   "answered": [
+    {"question": "Who can block a decision of the Security Council?", "fact": "the right of veto"},
+    {"question": "When did the Charter of the United Nations come into force?", "fact": "24 October of the same year"},
+    {"question": "How much money did America give to rebuild Europe?", "fact": "13 billion dollars"},
+    {"question": "Why did Poland not receive American aid?", "fact": "made the countries of Eastern Europe refuse"},
+    {"question": "How did food get to the city when the roads were closed?", "fact": "with an airlift"},
+    {"question": "When did the FRG and the GDR appear?", "fact": "In the same year two states appeared"},
+    {"question": "What happens if one member of the alliance is attacked?", "fact": "considered an attack on all"},
+    {"question": "Who crushed the Prague Spring?", "fact": "the troops of several of its members"},
+    {"question": "Did North and South Korea sign a peace treaty?", "fact": "still no peace treaty"},
+    {"question": "Who commanded the UN troops in Korea?", "fact": "Douglas MacArthur"},
+    {"question": "Who was the first to step on the Moon?", "fact": "Armstrong was the first to step"},
+    {"question": "What was the name of the first woman in space?", "fact": "Valentina Tereshkova"},
+    {"question": "What almost led the USA and the USSR to a nuclear war?", "fact": "Soviet launch sites"},
+    {"question": "When did Washington and Moscow get a direct line?", "fact": "a direct line between Washington and Moscow"},
+    {"question": "How many African countries became independent in 1960?", "fact": "seventeen African states"},
+    {"question": "Who became president after the first general elections in South Africa?", "fact": "Nelson Mandela"},
+    {"question": "What happened to Rosa Parks on the bus?", "fact": "Rosa Parks refused"},
+    {"question": "Who said \"I have a dream\"?", "fact": "Martin Luther King gave"},
+    {"question": "When was Prypiat evacuated?", "fact": "only on 27 April"},
+    {"question": "When was the last reactor of the nuclear plant stopped?", "fact": "15 December 2000"},
+    {"question": "Why was a wall built in the middle of Berlin?", "fact": "To stop them"},
+    {"question": "When was Germany reunited?", "fact": "3 October 1990"},
+    {"question": "How many people supported the independence of Ukraine in the referendum?", "fact": "more than 90 per cent"},
+    {"question": "Who was the first president of Ukraine?", "fact": "Leonid Kravchuk"}
+   ],
+   "missing": [
+    "When did the Vietnam War begin?",
+    "Who was the prime minister of the United Kingdom during the Suez Crisis?",
+    "How much did the Apollo programme cost?",
+    "Who wrote the Universal Declaration of Human Rights?",
+    "In which city was Yuri Gagarin born?",
+    "When did China become communist?",
+    "Who won the Battle of Poltava?",
+    "How many people died in the Korean War?",
+    "When was the euro introduced?",
+    "What was the name of Martin Luther King's wife?",
+    "What is the capital of Australia?",
+    "When did India become independent?"
+   ]
+  },
+  "test": {
+   "answered": [
+    {"question": "In which city was the UN Charter signed?", "fact": "in San Francisco"},
+    {"question": "Who offered the programme to rebuild Europe?", "fact": "George Marshall spoke"},
+    {"question": "When did the blockade of West Berlin end?", "fact": "On 12 May 1949 the blockade was lifted"},
+    {"question": "When did the Warsaw Pact stop existing?", "fact": "dissolved on 1 July 1991"},
+    {"question": "Where was the armistice in Korea signed?", "fact": "in Panmunjom"},
+    {"question": "How many minutes did Gagarin fly?", "fact": "108 minutes"},
+    {"question": "Who created the Soviet rockets?", "fact": "Serhii Korolov"},
+    {"question": "What did the USA promise in return for the removal of missiles from Cuba?", "fact": "promised not to attack Cuba"},
+    {"question": "When did the war in Algeria end?", "fact": "from 1954 to 1962"},
+    {"question": "Where was Martin Luther King killed?", "fact": "in Memphis"},
+    {"question": "What was the destroyed reactor covered with in 2016?", "fact": "covered with a new arch"},
+    {"question": "Who said by mistake that the border of the GDR was open?", "fact": "Schabowski"}
+   ],
+   "missing": [
+    "Who led Yugoslavia after the war?",
+    "When did Soviet troops leave Afghanistan?",
+    "How much did the first satellite weigh?",
+    "Which architect designed the Berlin Wall?",
+    "How many people fell ill because of the accident at the Chornobyl plant?",
+    "Who was the first Secretary-General of the UN?",
+    "When did Spain join NATO?",
+    "Where was Nelson Mandela buried?",
+    "Who invented the polio vaccine?",
+    "When did the Ottoman Empire fall apart?",
+    "How long did the Falklands War last?",
+    "What was the name of the agreement that ended the war in Bosnia?"
+   ]
+  }
+ }
+}
