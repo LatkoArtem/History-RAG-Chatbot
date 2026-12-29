@@ -161,7 +161,7 @@ footer { flex: none; min-height: 44px; display: flex; flex-wrap: wrap; justify-c
 .hello::before { content: ''; flex: 2 1 0; }
 .intro { display: grid; gap: 8px; margin-bottom: 28px; text-align: center; }
 .intro h1 { font-size: 34px; font-weight: 500; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
-.intro p { color: var(--text-2); }
+.intro p { color: var(--text-2); text-wrap: balance; }
 .examples { margin-top: 20px; padding: 0 16px; }
 .contents { max-width: min(560px, 100% - 2 * var(--side)); margin-top: 20px; color: var(--text-2); font-size: 15px; text-align: center; text-wrap: pretty; overflow-wrap: anywhere; }
 .hello footer { flex: 3 0 auto; align-content: end; padding-top: 32px; }

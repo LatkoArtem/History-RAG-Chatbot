@@ -15,9 +15,11 @@ NONE = "НЕМАЄ"  # так мовна модель каже, що відпо�
 
 
 def unknown_names(question, text):
-    """Власні назви із запитання, яких немає ніде в тексті. Перше слово запитання має велику літеру завжди, його пропущено."""
+    """Власні назви із запитання, яких немає ніде в тексті. Перше слово речення має велику літеру завжди, його пропущено."""
     words = set(re.findall(r"[^\W\d_][\w']*", text.replace("’", "'")))
-    names = [w for w in re.findall(r"[^\W\d_][\w']{2,}", question.replace("’", "'"))[1:] if w[0].isupper() and not w.isupper()]
+    question = question.replace("’", "'")
+    names = [w[0] for w in list(re.finditer(r"[^\W\d_][\w']{2,}", question))[1:]
+             if w[0][0].isupper() and not w[0].isupper() and not re.search(r"[.!?…]\s*$", question[:w.start()])]
 
     def known(name):
         if name.isascii():
