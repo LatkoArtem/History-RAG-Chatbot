@@ -1,0 +1,27 @@
+$ python backend/check_answers.py
+
+uk, tune, 24 passages: answered 24, first by meaning 19, first 20, in 5 24, fact quoted 19, refused 2, missing 12, missing refused 11
+Хто може заблокувати рішення Ради Безпеки? -> None
+Як постачали їжу місту, коли перекрили дороги? -> None
+Коли виникли ФРН і НДР? -> «3 жовтня 1990 року Німеччина знову стала однією державою.» [1]
+Чи підписали мирний договір Північна і Південна Корея? -> «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1]
+Через що США і СРСР ледь не почали ядерну війну? -> «Того ж року США, СРСР і Велика Британія домовилися не випробовувати ядерну зброю в атмосфері, у космосі й під водою.» [1]
+Коли запровадили євро? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
+
+en, tune, 24 passages: answered 24, first by meaning 18, first 23, in 5 24, fact quoted 21, refused 2, missing 12, missing refused 10
+How much money did America give to rebuild Europe? -> None
+How did food get to the city when the roads were closed? -> None
+What almost led the USA and the USSR to a nuclear war? -> “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1]
+In which city was Yuri Gagarin born? -> “His name was kept secret until his death.” [1]
+When was the euro introduced? -> “Its Charter was signed on 26 June 1945 at a conference in San Francisco, and it came into force on 24 October of the same year.” [1]
+
+$ python backend/check_answers.py test
+
+uk, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 10
+Коли припинив існування Варшавський договір? -> «Невдовзі після цього, 14 травня 1955 року, СРСР і сім країн Східної Європи створили власний військовий блок, Організацію Варшавського договору.» [1]
+Скільки важив перший супутник? -> «4 жовтня 1957 року СРСР вивів на орбіту перший штучний супутник Землі.» [1]
+Скільки людей захворіло через аварію на Чорнобильській станції? -> «Жителів Прип'яті, майже 50 тисяч людей, вивезли лише 27 квітня.» [1]
+
+en, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 11
+When did the Warsaw Pact stop existing? -> “Soon after that, on 14 May 1955, the USSR and seven countries of Eastern Europe created a military bloc of their own, the Warsaw Pact.” [1]
+How many people fell ill because of the accident at the Chornobyl plant? -> “On the night of 26 April 1986 the reactor of the fourth unit of the Chornobyl nuclear power plant exploded during a test.” [1]

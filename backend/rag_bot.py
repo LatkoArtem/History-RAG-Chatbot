@@ -1,61 +1,65 @@
-import re
-
+"""Виконує кроки з answer.py справжніми моделями."""
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
-from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_groq import ChatGroq
+from sentence_transformers import CrossEncoder
+from torch.nn import Identity
 
-from config import GROQ_API_KEY, LLM_MODEL
-from ingest import SENTENCE_END, load_embeddings, open_index
-from utils import format_docs
+from answer import NONE, answer
+from config import GROQ_API_KEY, LLM_MODEL, RANKING_MODEL
 
-PASSAGES = 10  # стільки найближчих уривків читає мовна модель
-DEMO_PASSAGES = 5  # стільки їх показує демо-режим
-
-PROMPT = """
-Ти — експертний помічник з історії.
-Використовуй наведений нижче контекст для відповіді на запитання.
+PROMPT = f"""
+Ти — помічник з історії. Відповідай на запитання за уривками тексту.
 
 Правила:
-1. Відповідай ТІЛЬКИ на основі контексту.
-2. Якщо відповіді немає в контексті, скажи: "На жаль, я не зміг знайти відповідь на це запитання в тексті".
-3. Відповідай українською мовою.
+1. Відповідай ТІЛЬКИ на основі уривків.
+2. Після кожного речення постав у квадратних дужках номер уривка, з якого воно взяте, наприклад [2].
+3. Якщо відповіді в уривках немає, напиши одне слово: {NONE}
+4. Відповідай мовою запитання, коротко.
 
-Контекст:
-{context}
+Уривки:
+{{context}}
 
-Запитання: {question}
+Запитання: {{question}}
 """
 
 
-def quote_sentences(embeddings):
-    """Демо без ключа: два речення з трьох найближчих уривків, найближчі до запитання, слово в слово."""
-    def answer(data):
-        text = "\n".join(doc.page_content for doc in data["context"][:3])
-        sentences = list(dict.fromkeys(re.split(rf"\n+|{SENTENCE_END}", text)))  # сусідні уривки мають спільні речення
-        found = InMemoryVectorStore.from_texts(sentences, embeddings).similarity_search(data["question"], k=2)
-        return "\n".join(f"«{doc.page_content}»" for doc in found)
-
-    return RunnableLambda(answer)
+def load_ranking():
+    return CrossEncoder(RANKING_MODEL, activation_fn=Identity())
 
 
-def setup_rag_pipeline():
-    """(ланцюжок, назва файлу). Назви немає, коли працює демо-текст."""
-    embeddings = load_embeddings()
-    store, book = open_index(embeddings)
+def number_sources(sources):
+    return "\n\n".join(f"[{n}] {source['section']}\n{source['text']}" for n, source in enumerate(sources, 1))
 
-    if GROQ_API_KEY:
+
+class Book:
+    """Один текст, до якого можна ставити запитання."""
+
+    def __init__(self, store, ranking, name=None):
+        self.store, self.ranking, self.name = store, ranking, name
+        saved = store.get()
+        self.text = "\n".join(saved["documents"])
+        self.sections = list(dict.fromkeys(m["section"] for m in saved["metadatas"] if m["section"]))
+        self.passages = len(saved["documents"])
+
+    def search(self, question, k):
+        found = self.store.similarity_search(question, k=k)
+        return [{"section": d.metadata["section"], "text": d.page_content} for d in found]
+
+    def rank(self, question, texts):
+        return self.ranking.predict([(question, text) for text in texts]).tolist()
+
+    def write(self, question, sources):
         llm = ChatGroq(api_key=GROQ_API_KEY, model=LLM_MODEL, temperature=0.1, timeout=60)
-        answer = (
-            RunnablePassthrough.assign(context=lambda x: format_docs(x["context"]))
-            | ChatPromptTemplate.from_template(PROMPT)
-            | llm
-            | StrOutputParser()
-        )
-    else:
-        answer = quote_sentences(embeddings)
+        chain = ChatPromptTemplate.from_template(PROMPT) | llm | StrOutputParser()
+        return chain.invoke({"context": number_sources(sources), "question": question})
 
-    retriever = store.as_retriever(search_kwargs={"k": PASSAGES if GROQ_API_KEY else DEMO_PASSAGES})
-    chain = RunnableParallel({"context": retriever, "question": RunnablePassthrough()}).assign(answer=answer)
-    return chain, book
+    def ask(self, question):
+        steps = answer(question, self.text, has_model=bool(GROQ_API_KEY))
+        result = None
+        try:
+            while True:
+                name, *arguments = steps.send(result)
+                result = getattr(self, name)(*arguments)
+        except StopIteration as done:
+            return done.value

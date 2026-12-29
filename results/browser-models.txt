@@ -1,0 +1,7 @@
+$ python backend/export_models.py
+search: 250002 -> 53903 words, 45 MB
+ranking: 250002 -> 53903 words, 46 MB
+uk, tune: answered 24, first by meaning 18, first 20, in 5 24, fact quoted 20, refused 1, missing 12, missing refused 11
+uk, test: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 11
+en, tune: answered 24, first by meaning 19, first 21, in 5 23, fact quoted 22, refused 1, missing 12, missing refused 10
+en, test: answered 12, first by meaning 9, first 12, in 5 12, fact quoted 10, refused 1, missing 12, missing refused 11
