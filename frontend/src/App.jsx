@@ -174,7 +174,7 @@ export default function App() {
             <p className="contents">{status.sections.length > 0 ? `${t.ownNote} ${cut(status.sections.join(', '), 280)}` : t.noSections}</p>
           )}
           <footer>
-            <p>{api.IN_BROWSER ? t.inBrowser : status?.model ? t.withModel(status.model) : t.onServer} <a href="https://github.com/LatkoArtem/History-RAG-Chatbot">{t.code}</a></p>
+            <p>{api.IN_BROWSER ? t.inBrowser : status && (status.model ? t.withModel(status.model) : t.onServer)} <a href="https://github.com/LatkoArtem/History-RAG-Chatbot">{t.code}</a></p>
             {loading && !next && (progress.failed || percent >= 0) && (
               <p className="load">{progress.failed ? t.loadFailed : <><progress value={progress.load} aria-label={t.loading(percent)} />{t.loading(percent)}. {t.loadingNote}</>}</p>
             )}

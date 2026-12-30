@@ -118,9 +118,12 @@ test('the page waits for a server that is still starting', async (t) => {
   const example = page.getByRole('button', { name: 'Who was the first to step on the Moon?' })
   await page.getByRole('alert').getByText('No connection to the server.').waitFor()
   assert.ok(await example.isDisabled())
+  const privacy = page.locator('footer').getByText('Nothing leaves this computer') // правда лише без ключа Groq, а це знає сервер
+  assert.equal(await privacy.count(), 0)
   started = true
   await page.getByRole('alert').waitFor({ state: 'detached' })
   assert.ok(await example.isEnabled())
+  await privacy.waitFor()
 })
 
 test('a file of your own replaces the text, a broken one changes nothing', async (t) => {
