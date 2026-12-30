@@ -108,6 +108,17 @@ test('questions wait in a queue, and a failed one can be repeated', async (t) =>
   assert.equal(await page.getByRole('heading', { level: 2, name: 'When did the Vietnam War begin?' }).count(), 1)
 })
 
+test('the page waits for a server that is still starting', async (t) => {
+  let started = false
+  const { page } = await open(t, WIDE, { 'GET /status': () => (started ? undefined : [503, {}]) })
+  const example = page.getByRole('button', { name: 'Who was the first to step on the Moon?' })
+  await page.getByRole('alert').getByText('No connection to the server.').waitFor()
+  assert.ok(await example.isDisabled())
+  started = true
+  await page.getByRole('alert').waitFor({ state: 'detached' })
+  assert.ok(await example.isEnabled())
+})
+
 test('a file of your own replaces the text, a broken one changes nothing', async (t) => {
   let bad = false
   const own = { book: 'castles.md', model: null, passages: 1, sections: [] }

@@ -9,7 +9,7 @@ export default function Composer({ t, input, value, onChange, onSend, ready, sta
       {error && (
         <p className="problem" role="alert">
           <span>{t.errors[error]}</span>
-          <button type="button" className="round" aria-label={t.dismiss} title={t.dismiss} onClick={onDismiss}><Icon name="close" /></button>
+          {onDismiss && <button type="button" className="round" aria-label={t.dismiss} title={t.dismiss} onClick={onDismiss}><Icon name="close" /></button>}
         </p>
       )}
       {(reading || book) && (

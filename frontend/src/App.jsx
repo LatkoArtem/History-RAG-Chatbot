@@ -15,6 +15,7 @@ let last = 0
 export default function App() {
   const [lang, setLang] = useState(savedLang)
   const [status, setStatus] = useState(null) // { book, model, passages, sections } після відповіді сервера
+  const [offline, setOffline] = useState(false)
   // { id, question } ще без відповіді, { id, question, answer, sources, unknown }, { id, question, error } або { id, book, passages }: змінили текст
   const [log, setLog] = useState([])
   const [shown, setShown] = useState(null) // панель джерел: { entry, source, open, focus }
@@ -42,7 +43,15 @@ export default function App() {
     if (book) return
     let timer
     let stopped = false
-    const load = () => api.status(lang).then((s) => stopped || setStatus(s), () => { if (!stopped) { setStatus(null); timer = setTimeout(load, 3000) } })
+    const load = () => api.status(lang).then((s) => {
+      if (stopped) return
+      setStatus(s)
+      setOffline(false)
+    }, () => {
+      if (stopped) return
+      setOffline(true)
+      timer = setTimeout(load, 3000)
+    })
     load()
     return () => { stopped = true; clearTimeout(timer) }
   }, [lang, book])
@@ -80,7 +89,7 @@ export default function App() {
     }
   }
   async function open(file) {
-    if (!file || reading || !status) return
+    if (!file || reading || offline) return
     setReading(file.name)
     setProgress((all) => ({ ...all, read: 0 }))
     await change(() => api.openFile(file))
@@ -124,7 +133,7 @@ export default function App() {
             <h2>{book || t.demoText}</h2>
             <p>{!book ? t.about : status.sections.length > 0 ? t.ownNote : t.noSections}</p>
             <ul>{status?.sections.map((section) => <li key={section}>{section}</li>)}</ul>
-            <button popoverTarget="about" popoverTargetAction="hide" disabled={!status || !!reading} onClick={() => (book ? close() : picker.current.click())}>
+            <button popoverTarget="about" popoverTargetAction="hide" disabled={offline || !!reading} onClick={() => (book ? close() : picker.current.click())}>
               <Icon name={book ? 'back' : 'attach'} />{book ? t.closeFile : t.openFile}
               {!book && <span className="quiet">{t.fileTypes}</span>}
             </button>
@@ -147,14 +156,14 @@ export default function App() {
             </div>
           )}
 
-          <Composer t={t} input={input} value={question} onChange={setQuestion} onSend={ask} ready={!!status} status={status}
-            reading={reading} share={progress.read} error={fileError} onPick={() => picker.current.click()} onClose={close} onDismiss={() => setFileError('')} />
+          <Composer t={t} input={input} value={question} onChange={setQuestion} onSend={ask} ready={!offline} status={status}
+            reading={reading} share={progress.read} error={offline ? 'offline' : fileError} onPick={() => picker.current.click()} onClose={close} onDismiss={offline ? null : () => setFileError('')} />
 
           {!started && !book && (
             <ul className="rows examples">
               {[...t.examples, t.missing].map((example) => (
                 <li key={example}>
-                  <button disabled={!status} onClick={() => ask(example)}>
+                  <button disabled={offline} onClick={() => ask(example)}>
                     <span className="what">{example}</span>{example === t.missing && <span className="quiet">{t.missingHint}</span>}<Icon name="go" />
                   </button>
                 </li>
@@ -165,8 +174,8 @@ export default function App() {
             <p className="contents">{status.sections.length > 0 ? `${t.ownNote} ${cut(status.sections.join(', '), 280)}` : t.noSections}</p>
           )}
           <footer>
-            <p>{!status ? t.errors.offline : api.IN_BROWSER ? t.inBrowser : status.model ? t.withModel(status.model) : t.onServer} <a href="https://github.com/LatkoArtem/History-RAG-Chatbot">{t.code}</a></p>
-            {status && loading && !next && (progress.failed || percent >= 0) && (
+            <p>{api.IN_BROWSER ? t.inBrowser : status?.model ? t.withModel(status.model) : t.onServer} <a href="https://github.com/LatkoArtem/History-RAG-Chatbot">{t.code}</a></p>
+            {loading && !next && (progress.failed || percent >= 0) && (
               <p className="load">{progress.failed ? t.loadFailed : <><progress value={progress.load} aria-label={t.loading(percent)} />{t.loading(percent)}. {t.loadingNote}</>}</p>
             )}
           </footer>

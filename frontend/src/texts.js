@@ -49,7 +49,7 @@ export const TEXTS = {
     searching: 'Шукаю в тексті',
     queued: 'Чекає на попередню відповідь',
     errors: {
-      offline: 'Немає зв’язку із сервером. Якщо він запускається вперше, то ще завантажує моделі пошуку: спробуйте за кілька хвилин.',
+      offline: 'Немає зв’язку із сервером. Якщо він запускається вперше, то кілька хвилин завантажує моделі пошуку. Сторінка під’єднається сама.',
       restart: 'Текст замінено командою ingest.py. Перезапустіть сервер.',
       groq_key: 'Groq не прийняв ключ. Перевірте GROQ_API_KEY у файлі .env.',
       groq_limit: 'Вичерпано ліміт запитів Groq. Спробуйте пізніше.',
@@ -111,7 +111,7 @@ export const TEXTS = {
     searching: 'Searching the text',
     queued: 'Waiting for the previous answer',
     errors: {
-      offline: 'No connection to the server. If it is starting for the first time, it is still loading the search models: try again in a few minutes.',
+      offline: 'No connection to the server. A first start takes a few minutes, it loads the search models. The page will connect by itself.',
       restart: 'The text was replaced by ingest.py. Restart the server.',
       groq_key: 'Groq did not accept the key. Check GROQ_API_KEY in the .env file.',
       groq_limit: 'The limit of requests to Groq is used up. Try again later.',

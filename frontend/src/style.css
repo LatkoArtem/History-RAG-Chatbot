@@ -150,7 +150,7 @@ textarea::placeholder { color: var(--text-3); opacity: 1; }
 .file p span { flex: none; color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
 .file progress { flex: none; margin: 18px 12px 18px 0; }
 .problem { color: var(--error); font-size: 15px; }
-.problem span { flex: 1; }
+.problem span { flex: 1; margin: 8px 0; }
 
 footer { flex: none; min-height: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 10px 0 14px; color: var(--text-2); font-size: 13px; text-align: center; }
 .load { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
