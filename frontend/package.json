@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource-variable/inter": "^6.0.1",
     "@huggingface/transformers": "^4.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
@@ -24,6 +25,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "playwright-core": "^1.66.1",
     "vite": "^7.2.4"
   }
 }

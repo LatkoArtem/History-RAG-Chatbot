@@ -5,9 +5,9 @@
 </picture>
 </p>
 
-Answers questions about a history text and quotes the sentence the answer comes from. Every answer carries the number of its passage: press it, and that sentence lights up in the passage next to the answer. It works in Ukrainian and English, with a short demo text or with a file of your own.
+Answers questions about a history text and quotes the sentence the answer comes from. Every answer ends with a label of its source: press it, and that sentence lights up in the passage next to the conversation. It works in Ukrainian and English, with a short demo text or with a file of your own.
 
-**[Live demo](https://latkoartem.github.io/History-RAG-Chatbot/)** runs in your browser, without a server. The first question downloads about 100 MB of models. Your text and your questions are not sent anywhere.
+**[Live demo](https://latkoartem.github.io/History-RAG-Chatbot/)** runs in your browser, without a server. The page downloads about 100 MB of models in the background. You can ask at once, the question waits for them. Your text and your questions are not sent anywhere.
 
 | Checked on 12 questions with an answer and 12 without, per language | Ukrainian | English |
 |---|---|---|
@@ -19,7 +19,7 @@ Answers questions about a history text and quotes the sentence the answer comes 
 
 The previous version always quoted the closest sentences, so it never said that the text has no answer. The questions are in [backend/demo/questions.json](backend/demo/questions.json). The limit for "no answer" was chosen on the part called `tune`, 36 questions per language. The 24 questions of the part `test` above were written before that and run once, after the limit was fixed. Output: [results/answers.txt](results/answers.txt), made by `python backend/check_answers.py test`. The demo text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure answers from a language model.
 
-<img src="assets/screens/answer.webp" alt="The page in English. On the left the question who was the first to step on the Moon and the answer, a sentence in quotation marks with the number 1 after it. On the right the passages that were searched; passage 1 is outlined and the quoted sentence in it is underlined" width="100%">
+<img src="assets/screens/answer.webp" alt="A conversation in English. The question who was the first to step on the Moon, and the answer: a sentence in quotation marks with the label 1, The space race. The panel Sources on the right shows that passage with the quoted sentence highlighted, and below it the other passages that were read" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
@@ -42,9 +42,9 @@ This is called RAG, retrieval-augmented generation: first find the right passage
 | [Clean](backend/utils.py) | Joins words split by a hyphen, removes list marks and extra spaces |
 | [Split](backend/passages.py) | Cuts every section into passages at the end of a sentence where it can. The search model reads 128 tokens (pieces of words), so a passage is never longer |
 | [Search](backend/ingest.py) | `paraphrase-multilingual-MiniLM-L12-v2` turns text into vectors, Chroma finds the 10 closest passages |
-| [Rank](backend/answer.py) | `mmarco-mMiniLMv2-L12-H384-v1` reads the question together with each passage and scores it. If the best score is below `NOT_FOUND`, or the question names a person or a place the text never mentions, the answer is "This text does not have the answer" |
+| [Rank](backend/answer.py) | `mmarco-mMiniLMv2-L12-H384-v1` reads the question together with each passage and scores it. If the best score is below `NOT_FOUND`, or the question names a person or a place the text never mentions, the answer is "This text does not have the answer". The page then names the missing word and shows the closest passages, and for the demo text also questions they can answer |
 | [Answer](backend/answer.py) | Without an API key: the sentence of the two best passages that fits the question best, quoted word for word. With a [Groq](https://console.groq.com/keys) key: a language model gets the 10 numbered passages and has to put a number after every sentence |
-| [Show](frontend/src/App.jsx) | The answer on the left, the passages on the right, on a phone in two tabs. A number links to the sentence of its passage that is closest to the answer |
+| [Show](frontend/src/Entry.jsx) | A label after the quote names its passage. Point at it to read the passage, press it to open the panel with all of them: on the right, on a phone from the bottom. In an answer from a language model the label leads to the closest sentence of its passage |
 
 The server is FastAPI, the interface is React. The rules of `answer.py`, `passages.py` and `utils.py` are the same in the browser demo: there they run in [Pyodide](https://pyodide.org), and the two models run through [Transformers.js](https://huggingface.co/docs/transformers.js).
 
@@ -54,7 +54,7 @@ Together the two models weigh 942 MB. [backend/export_models.py](backend/export_
 
 The files are in the release [browser-models-1](https://github.com/LatkoArtem/History-RAG-Chatbot/releases/tag/browser-models-1), the Demo workflow downloads them. Both models are published under Apache 2.0: [search](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), [ranking](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1).
 
-<img src="assets/screens/missing.webp" alt="The question when the Vietnam War began. The answer says that this text does not have it, and the right side lists the closest passages under the heading that none of them has the answer" width="100%">
+<img src="assets/screens/missing.webp" alt="The question when the Vietnam War began. The answer says that this text does not have the answer and never mentions Vietnam. Below are the three closest passages and three questions to ask instead" width="100%">
 
 ## Run it
 
@@ -81,7 +81,7 @@ Open http://localhost:5173 and pick one of the example questions. The button in 
 
 ### Your own text
 
-Press "Open your own text" and choose a `.txt` or `.md` file in UTF-8 or a `.docx` file, up to 20 MB. Lines like `# Title` or `§ 7. Title` and Word headings become the names of the sections. The file stays open after a restart of the server; "Back to the demo text" closes it. One text at a time: a new file replaces the previous one.
+Press the paper clip or drop a file on the page: `.txt` or `.md` in UTF-8, or `.docx`, up to 20 MB. Lines like `# Title` or `§ 7. Title` and Word headings become the names of the sections. The file stays open after a restart of the server. The cross next to its name brings the demo text back. One text at a time: a new file replaces the previous one.
 
 The same from the command line, then restart the server:
 
@@ -122,14 +122,24 @@ pip install -r backend/requirements-dev.txt
 python -m pytest
 ```
 
-They use the real models. They check the rules of `answer.py` without models, the numbers in the table above (one question may differ on another processor), the server over HTTP with files of your own and broken files, the cleaning of the text and `.txt`, `.md` and `.docx` files. GitHub Actions runs them together with the linter and the build of the interface.
+They use the real models. They check the rules of `answer.py` without models, the numbers in the table above (one question may differ on another processor), the server over HTTP with files of your own and broken files, the cleaning of the text and `.txt`, `.md` and `.docx` files.
+
+The interface has its own tests. They open the built page in Chrome, with replies in the format of the server instead of the server, and check the labels and the panel of sources, the queue of questions, a failed answer, a file of your own and the page without an answer:
+
+```bash
+cd frontend
+npm run build
+npm test
+```
+
+GitHub Actions runs both.
 
 What was checked and how:
 
-- The browser demo: in Chrome at widths 360, 390, 768 and 1440, in both languages, with a `.docx` of my own and a broken file. The server version: the same steps at 1440.
+- The browser demo: in Chrome at widths 360, 390, 768 and 1440, in both languages, in the light and the dark theme, with a `.docx` of my own and a broken file. The server version: the same steps at 1440.
 - Requests to Groq: only against a local stub server that repeats the format from its documentation.
 
-<img src="assets/screens/phone.webp" alt="The page on a phone in Ukrainian, tab Sources. Passage 1, the space race, is outlined and the sentence about Armstrong is underlined" width="40%">
+<img src="assets/screens/phone.webp" alt="The page on a phone in Ukrainian. The sources are open from the bottom over the conversation, and the sentence about Armstrong is highlighted in passage 1, the space race" width="40%">
 
 ## What it does not do yet
 

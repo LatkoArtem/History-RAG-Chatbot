@@ -24,11 +24,11 @@ const call = (name) => (...values) =>
 const prepare = call('prepare')
 /** Зміст видно одразу. Моделі тим часом завантажуються у фоні, якщо людина не просить берегти трафік. */
 export async function status(lang) {
-  if (!navigator.connection?.saveData) setTimeout(() => prepare(lang).catch(() => {}), 1500)
+  if (!navigator.connection?.saveData) setTimeout(() => prepare(lang).catch(() => onProgress({ load: undefined, failed: true })), 1500)
   return { book: null, model: null, sections: [...{ uk, en }[lang].matchAll(/^## (.+)$/gm)].map((m) => m[1]) }
 }
 export const ask = call('ask')
 export const openFile = call('openFile')
 export const closeFile = call('closeFile')
-/** Моделі важать десятки мегабайтів, а великий файл читається довго: { load: 0..1 } або { read: 0..1 }. */
+/** Моделі важать десятки мегабайтів, а великий файл читається довго: { load: 0..1 }, { failed: true } або { read: 0..1 }. */
 export const watchProgress = (listener) => { onProgress = listener }

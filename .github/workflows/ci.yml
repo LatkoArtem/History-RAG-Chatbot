@@ -41,3 +41,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      # Chrome is already on the runner
+      - run: npm test

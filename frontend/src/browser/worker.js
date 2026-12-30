@@ -17,12 +17,15 @@ env.localModelPath = `${import.meta.env.BASE_URL}models/`
 env.backends.onnx.wasm.wasmPaths = { wasm }
 
 const loaded = {}
+let percent = 0
 function progress(file) {
   if (file.status !== 'progress' || !file.total) return
   loaded[file.name + file.file] = file
   const files = Object.values(loaded).filter((f) => f.file.endsWith('.onnx'))
   const share = files.reduce((sum, f) => sum + f.loaded / f.total, 0) / 2 // файлів моделей два, і вони майже однакові
-  postMessage({ progress: { load: share } })
+  if (Math.floor(share * 100) === percent) return
+  percent = Math.floor(share * 100)
+  postMessage({ progress: { load: Math.min(share, .99), failed: false } }) // 1 буде, коли пошук справді готовий
 }
 
 async function start() {
@@ -62,7 +65,9 @@ const book = async (lang) => {
   if (own) return own
   const { python } = await ready()
   python.FS.writeFile(`${lang}.md`, { uk, en }[lang])
-  return (demo[lang] ??= read(`${lang}.md`, null))
+  demo[lang] ??= await read(`${lang}.md`, null)
+  postMessage({ progress: { load: 1 } })
+  return demo[lang]
 }
 
 const describe = ({ name, passages }) =>
@@ -95,6 +100,7 @@ const run = {
 
   async openFile(file) {
     const { python } = await ready()
+    postMessage({ progress: { load: 1 } })
     const type = file.name.toLowerCase().match(/\.(txt|md|docx)$/)?.[0]
     if (!type) throw new Error('bad_type')
     if (file.size > 20 * 1024 * 1024) throw new Error('too_big')

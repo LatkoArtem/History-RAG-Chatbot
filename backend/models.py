@@ -19,6 +19,7 @@ class Source(BaseModel):
 class ChatResponse(BaseModel):
     answer: str | None  # з номерами джерел [1], [2]. None: у тексті відповіді немає
     sources: list[Source]
+    unknown: list[str] = []  # назви із запитання, яких у тексті немає; лише разом з answer = None
 
 
 class Status(BaseModel):
