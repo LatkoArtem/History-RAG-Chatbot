@@ -44,6 +44,10 @@ const focusIn = (page, selector) => page.evaluate((selector) => !!document.activ
 test('a source label opens the quoted sentence next to the conversation', async (t) => {
   const { page, field, ask } = await open(t, WIDE)
   await page.getByRole('button', { name: 'Who was the first to step on the Moon?' }).click()
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Copy the answer' }).click()
+  await page.getByRole('button', { name: 'Copied' }).waitFor()
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `“${MOON}” (The space race)`)
   const label = page.getByRole('button', { name: 'Source 1 The space race' })
   await label.hover()
   assert.equal(await page.getByRole('tooltip').locator('mark').innerText(), MOON)
@@ -136,4 +140,15 @@ test('a file of your own replaces the text, a broken one changes nothing', async
   await page.getByRole('button', { name: 'Back to the demo text' }).click()
   await page.getByRole('heading', { name: 'Ask about the world after 1945' }).waitFor()
   assert.equal(await page.getByRole('alert').count(), 0)
+  bad = false // той самий файл, перетягнутий на сторінку
+  const dataTransfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File(['A castle.'], 'castles.md'))
+    return data
+  })
+  await page.dispatchEvent('main', 'dragover', { dataTransfer })
+  await page.getByText('Drop to open this text').waitFor()
+  await page.dispatchEvent('main', 'drop', { dataTransfer })
+  await page.getByRole('heading', { name: 'Ask about “castles.md”' }).waitFor()
+  assert.equal(await page.getByText('Drop to open this text').count(), 0)
 })
