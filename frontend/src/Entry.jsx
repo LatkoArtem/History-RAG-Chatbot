@@ -5,12 +5,24 @@ import { around, cut, nice, plain, split, suggest, titles } from './quotes'
 
 const CARD = 340 // px, ширина картки з уривком
 
+/** Бульбашка завширшки як її текст. Коли запитання перенеслося на другий рядок, CSS лишає її на всю ширину, з порожнечею праворуч. */
+function fit(bubble) {
+  const text = document.createRange()
+  text.selectNodeContents(bubble)
+  const watch = new ResizeObserver(() => {
+    bubble.style.width = ''
+    bubble.style.width = `${Math.ceil(text.getBoundingClientRect().width + 2 * parseFloat(getComputedStyle(bubble).paddingLeft))}px`
+  })
+  watch.observe(bubble.parentElement)
+  return () => watch.disconnect()
+}
+
 /** Запитання і все, що на нього відповіли. */
 export default function Entry({ t, entry, waiting, active, onAsk, onRetry, onShow }) {
   const { question, answer, sources, error } = entry
   return (
     <article className="entry">
-      <h2>{nice(question)}</h2>
+      <h2 ref={fit}>{nice(question)}</h2>
       {error ? (
         <div className="answer failed">
           <p>{t.errors[error]}</p>

@@ -30,6 +30,7 @@ test('short words and numbers stay with the next word, and the apostrophe is one
   assert.equal(nice("Війна у В'єтнамі й 15 грудня 2000 року"), 'Війна у\u00a0В’єтнамі й\u00a015\u00a0грудня 2000\u00a0року')
   assert.equal(nice("On 20 July the 'Eagle' landed"), "On 20\u00a0July the 'Eagle' landed")
   assert.equal(nice('about 50 thousand'), 'about 50\u00a0thousand')
+  assert.equal(nice('Article 5 was used in May 1949 once'), 'Article\u00a05\u00a0was used in May 1949\u00a0once')
 })
 
 test('passages of one section and passages without a section can be told apart', () => {

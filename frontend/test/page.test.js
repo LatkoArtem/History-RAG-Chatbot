@@ -122,6 +122,61 @@ test('the sign after a label of the language model returns to its word', async (
   assert.deepEqual(await page.locator('.pill > :not(.hidden)').allInnerTexts(), ['1', '2']) // посеред тексту видно лише номер, назва для читалок
 })
 
+test('the button to the end of the conversation covers no text and leaves at the end', async (t) => {
+  for (const size of [{ width: 360, height: 480 }, { width: 1440, height: 480 }]) {
+    const { page, ask } = await open(t, size)
+    await ask('When did the Vietnam War begin?')
+    const button = page.getByRole('button', { name: 'To the end of the conversation' })
+    await button.waitFor()
+    const covered = await button.evaluate((element) => { // рядки під кнопкою, крім уривків, які й так обрізано трьома крапками
+      const box = element.getBoundingClientRect()
+      const found = []
+      const walk = document.createTreeWalker(document.querySelector('.column'), NodeFilter.SHOW_TEXT)
+      while (walk.nextNode()) {
+        if (walk.currentNode.parentElement.matches('.start')) continue
+        const text = document.createRange()
+        text.selectNodeContents(walk.currentNode)
+        for (const line of text.getClientRects()) {
+          if (line.right > box.left && line.left < box.right && line.bottom > box.top && line.top < box.bottom) found.push(walk.currentNode.data)
+        }
+      }
+      return found
+    })
+    assert.deepEqual(covered, [], `${size.width}`)
+    await button.click()
+    await button.waitFor({ state: 'detached' })
+  }
+  // Браузер може віддати кілька записів за раз: спершу «не видно», потім «видно»
+  const { page, ask } = await open(t, WIDE)
+  await page.evaluate(() => {
+    window.IntersectionObserver = class {
+      constructor(report) { this.report = report }
+      observe() { this.report([{ isIntersecting: false }, { isIntersecting: true }]) }
+      disconnect() {}
+    }
+  })
+  await ask('Who was the first to step on the Moon?')
+  await page.getByText(`“${MOON}”`).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'To the end of the conversation' }).count(), 0)
+})
+
+test('the bubble of a question is as wide as its text, also after a turn of the phone', async (t) => {
+  const { page, ask } = await open(t, PHONE)
+  await ask('When did the Vietnam War begin?')
+  await page.getByText('It never mentions “Vietnam”.').waitFor()
+  const bubble = page.getByRole('heading', { level: 2, name: 'When did the Vietnam War begin?' })
+  const empty = () => bubble.evaluate((element) => { // порожнє місце праворуч від найдовшого рядка
+    const text = document.createRange()
+    text.selectNodeContents(element)
+    return element.getBoundingClientRect().right - text.getBoundingClientRect().right
+  })
+  for (const width of [300, 390, 844, 300]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.waitForTimeout(100)
+    assert.ok(Math.abs(await empty() - 18) < 2, `${width}: ${await empty()}`)
+  }
+})
+
 test('a long question is not cut, it waits to be made shorter', async (t) => {
   const { page, field } = await open(t, WIDE)
   const long = 'When did the blockade end? '.repeat(30)
@@ -227,7 +282,10 @@ test('while a file is being read, the page already speaks about it', async (t) =
   await page.locator('input[type=file]').setInputFiles({ name: 'castles.md', mimeType: 'text/plain', buffer: Buffer.from('A castle.') })
   await page.getByRole('heading', { name: 'Ask about “castles.md”' }).waitFor()
   assert.equal(await example.count(), 0) // приклади стосуються демо-тексту
-  await page.getByRole('button', { name: 'Back to the demo text' }).count()
+  assert.equal(await page.locator('header .text span').innerText(), 'castles.md')
+  await page.locator('header .text').click() // розділи демо-тексту вже не стосуються цієї назви
+  assert.deepEqual(await page.locator('#about').locator('h2, li').allInnerTexts(), ['castles.md'])
+  await page.keyboard.press('Escape')
   finish()
   await page.getByText('1 passage', { exact: true }).waitFor()
   await ask('Who was the first to step on the Moon?')

@@ -122,8 +122,9 @@ main { min-height: 0; display: flex; flex-direction: column; align-items: center
 .waiting { display: grid; gap: 8px; justify-items: start; }
 .waiting progress { width: 200px; }
 
-/* Нижче ще є розмова. Кнопка не займає місця: від'ємне поле кладе її на кінець списку */
-.to-end { position: relative; z-index: 2; margin: -56px 0 16px; background: var(--raised); color: var(--text); box-shadow: var(--float); animation: appear var(--fast); }
+/* Нижче ще є розмова. Кнопка не займає місця: від'ємне поле кладе її на кінець списку. Вона праворуч від стовпця,
+   а де там вузько, над його правим краєм, де в рядках лише стрілка: посередині вона закривала б текст */
+.to-end { position: relative; z-index: 2; align-self: end; margin: -56px max(var(--side), (100% - var(--column)) / 2 - 56px) 16px 0; background: var(--raised); color: var(--text); box-shadow: var(--float); animation: appear var(--fast); }
 .pulse { color: transparent; background: linear-gradient(90deg, var(--text-2) 35%, light-dark(#b0b0b0, #6f6f6f) 50%, var(--text-2) 65%) 0 / 250% 100%; background-clip: text; -webkit-background-clip: text; animation: pulse 1.8s linear infinite; }
 .switched { scroll-margin: 32px; display: flex; align-items: center; gap: 16px; color: var(--text-2); font-size: 14px; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .switched::before, .switched::after { content: ''; flex: 1 0 24px; height: 1px; background: var(--line); }
@@ -209,7 +210,7 @@ summary::-webkit-details-marker { display: none; }
 summary .icon { align-self: start; width: 18px; height: 22px; color: var(--text-3); transition: rotate var(--fast); }
 [open] > summary .icon { rotate: 180deg; }
 [open] > summary .start { display: none; }
-details > p { padding: 0 var(--row) 16px calc(var(--row) + 34px); font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+details > p { padding: 0 var(--row) 16px calc(var(--row) + 34px); font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
 details mark { animation: found 1.6s ease-out; }
 
 /* Лише для миші: на дотиковому екрані наведення лишалося б після натискання */

@@ -46,20 +46,21 @@ async function start() {
 let engine
 const ready = () => (engine ??= start().catch((e) => { engine = undefined; trying = false; throw e })) // наступна спроба почне спочатку
 
-async function embed(texts, onBatch) {
+// По одному тексту за раз: зменшена модель округлює весь пакет разом, і оцінка тексту залежала б від його сусідів
+async function embed(texts, onText) {
   const { search } = await ready()
   const vectors = []
-  for (let i = 0; i < texts.length; i += 8) {
-    vectors.push(...(await search(texts.slice(i, i + 8), { pooling: 'mean', normalize: true })).tolist())
-    onBatch?.(vectors.length / texts.length)
+  for (const text of texts) {
+    vectors.push((await search(text, { pooling: 'mean', normalize: true })).tolist()[0])
+    onText?.(vectors.length / texts.length)
   }
   return vectors
 }
 
-async function read(path, name, onBatch) {
+async function read(path, name, onText) {
   const { py, tokenizer } = await ready()
   const { passages, text } = JSON.parse(py.split(path, (text) => tokenizer.encode(text, { add_special_tokens: false }).length, LIMIT))
-  return { name, passages, text, vectors: await embed(passages.map((p) => p.text), onBatch) }
+  return { name, passages, text, vectors: await embed(passages.map((p) => p.text), onText) }
 }
 
 const demo = {}
@@ -89,8 +90,9 @@ const run = {
         return scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a]).slice(0, k).map((i) => passages[i])
       },
       async rank(query, texts) {
-        const input = tokenizer(texts.map(() => query), { text_pair: texts, padding: true, truncation: true })
-        return (await ranking(input)).logits.tolist().map(([score]) => score)
+        const scores = []
+        for (const text of texts) scores.push((await ranking(tokenizer(query, { text_pair: text, truncation: true }))).logits.tolist()[0][0])
+        return scores
       },
     }
     let next = JSON.parse(py.begin(question, text))

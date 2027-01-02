@@ -38,6 +38,7 @@ export default function App() {
   const book = status?.book
   const started = log.length > 0
   const current = { book: reading || book, lang }
+  const title = current.book || t.demoText
   const code = ({ message }) => (t.errors[message] || t.fileErrors[message] ? message : 'other')
 
   useEffect(() => { api.watchProgress((next) => setProgress((all) => ({ ...all, ...next }))) }, [])
@@ -67,7 +68,8 @@ export default function App() {
   useEffect(() => { end.current?.lastElementChild?.scrollIntoView({ block: 'nearest' }) }, [log, reading, book, lang])
   useEffect(() => {
     if (!started) return
-    const watch = new IntersectionObserver(([tail]) => setBelow(!tail.isIntersecting), { root: end.current.parentElement, rootMargin: '24px' })
+    // За один раз може прийти кілька записів, чинний останній
+    const watch = new IntersectionObserver((entries) => setBelow(!entries.at(-1).isIntersecting), { root: end.current.parentElement, rootMargin: '24px' })
     watch.observe(end.current.nextElementSibling)
     return () => watch.disconnect()
   }, [started])
@@ -144,17 +146,17 @@ export default function App() {
             <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M8 9h13M8 23h8" /><path className="lit" d="M8.5 16h15" /></svg>
             <strong>History RAG</strong>
           </button>
-          <button className="text" popoverTarget="about" title={book || t.demoText}>
-            <strong>History RAG</strong><span>{book || t.demoText}</span><Icon name="down" />
+          <button className="text" popoverTarget="about" title={title}>
+            <strong>History RAG</strong><span>{title}</span><Icon name="down" />
           </button>
           {started && <button className="tool" title={t.newChat} onClick={restart}><Icon name="new" /><span className="long">{t.newChat}</span></button>}
           <button className="tool" lang={lang === 'uk' ? 'en' : 'uk'} onClick={() => setLang(lang === 'uk' ? 'en' : 'uk')}>
             <span className="long">{t.other}</span> <span className="short">{t.otherShort}</span>
           </button>
           <div id="about" popover="auto">
-            <h2>{book || t.demoText}</h2>
-            <p>{!book ? t.about : status.sections.length > 0 ? t.ownNote : t.noSections}</p>
-            <ul>{status?.sections.map((section) => <li key={section}>{nice(section)}</li>)}</ul>
+            <h2>{title}</h2>
+            <p>{reading ? t.reading(progress.read) : !book ? t.about : status.sections.length > 0 ? t.ownNote : t.noSections}</p>
+            {!reading && <ul>{status?.sections.map((section) => <li key={section}>{nice(section)}</li>)}</ul>}
             <button popoverTarget="about" popoverTargetAction="hide" disabled={offline || !!reading} onClick={() => (book ? close() : picker.current.click())}>
               <Icon name={book ? 'back' : 'attach'} />
               <span className="what">{book ? t.closeFile : t.openFile}{!book && <span className="quiet">{t.fileTypes}</span>}</span>
