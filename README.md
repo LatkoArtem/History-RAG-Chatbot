@@ -5,21 +5,35 @@
 </picture>
 </p>
 
-Answers questions about a history text and quotes the sentence the answer comes from. Every answer ends with a label of its source: press it, and that sentence lights up in the passage next to the conversation. It works in Ukrainian and English, with a short demo text or with a file of your own.
+Answers questions about a history text and quotes the sentence the answer comes from. Every quote ends with a label of its source: press it, and that sentence lights up in the passage next to the conversation. When the program is not sure, it says so and quotes two sentences. It works in Ukrainian and English, with a short demo text or with a file of your own.
 
-**[Live demo](https://latkoartem.github.io/History-RAG-Chatbot/)** runs in your browser, without a server. The page downloads about 100 MB of models in the background. You can ask at once, the question waits for them. Your text and your questions are not sent anywhere.
+**[Live demo](https://latkoartem.github.io/History-RAG-Chatbot/)** runs in your browser, without a server. The page downloads about 100 MB of models in the background. You can ask at once, the question waits for them. Your text and your questions are not sent anywhere. The demo only quotes the text, no language model writes its answers.
 
-| Checked on 12 questions with an answer and 12 without, per language | Ukrainian | English |
-|---|---|---|
-| The passage with the answer comes first, search by meaning only, as in the previous version | 8 of 12 | 8 of 12 |
-| The passage with the answer comes first now | 12 of 12 | 12 of 12 |
-| The quoted sentence holds the fact asked for | 11 of 12 | 11 of 12 |
-| It says that the text has no answer, and the text has none | 10 of 12 | 11 of 12 |
-| It says so, but the text has the answer | 0 of 12 | 0 of 12 |
+| Checked on 32 plain questions per language | Ukrainian, demo | Ukrainian, server | English, demo | English, server |
+|---|---|---|---|---|
+| **16 questions with an answer in the text** | | | | |
+| The passage with the answer comes first, search by meaning only | 11 | 12 | 10 | 12 |
+| The passage with the answer comes first after the second model | 14 | 14 | 15 | 14 |
+| Quotes the right sentence | 9 | 9 | 11 | 11 |
+| Says it is not sure, and one of the two quotes is right | 5 | 5 | 3 | 2 |
+| Says it is not sure, and both quotes are wrong | 0 | 0 | 1 | 2 |
+| Quotes a wrong sentence and does not warn | 1 | 1 | 1 | 1 |
+| Says it found no answer | 1 | 1 | 0 | 0 |
+| **16 questions without an answer in the text** | | | | |
+| Says it found no answer | 11 | 11 | 11 | 12 |
+| Says it is not sure and quotes the closest sentences | 4 | 4 | 5 | 4 |
+| Quotes a sentence and does not warn | 1 | 1 | 0 | 0 |
 
-The previous version always quoted the closest sentences, so it never said that the text has no answer. The questions are in [backend/demo/questions.json](backend/demo/questions.json). The limit for "no answer" was chosen on the part called `tune`, 36 questions per language. The 24 questions of the part `test` above were written before that and run once, after the limit was fixed. Output: [results/answers.txt](results/answers.txt), made by `python backend/check_answers.py test`. The demo text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure answers from a language model.
+The demo runs smaller models than the server, [see below](#the-models-in-the-browser), so the two differ a little. These are questions a person asks first, like "When did Gagarin fly to space?". They were written before the rules for dates and for doubt and run once after them. The rules were chosen on 54 other questions per language, and the 24 questions of an earlier check were run again:
 
-<img src="assets/screens/answer.webp" alt="A conversation in English. The question who was the first to step on the Moon, and the answer: a sentence in quotation marks with the label 1, The space race. The panel Sources on the right shows that passage with the quoted sentence highlighted, and below it the other passages that were read" width="100%">
+| Right sentence without a warning, right one of two with a warning | Ukrainian, demo | Ukrainian, server | English, demo | English, server |
+|---|---|---|---|---|
+| 36 questions used to choose the rules, `tune` | 19 and 11 | 18 and 12 | 21 and 12 | 22 and 9 |
+| 12 questions of the earlier check, `test` | 10 and 2 | 10 and 2 | 9 and 1 | 9 and 3 |
+
+All questions are in [backend/demo/questions.json](backend/demo/questions.json), and every wrong answer is listed in [results/answers.txt](results/answers.txt) for the server and [results/browser-models.txt](results/browser-models.txt) for the demo. The demo text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure answers from a language model.
+
+<img src="assets/screens/answer.webp" alt="A conversation in English. The question who was the first to step on the Moon, and the answer: a sentence in quotation marks with the label of its passage, The space race, 2. The panel Sources on the right shows that passage with the quoted sentence highlighted, and below it the other passages that were read" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
@@ -42,15 +56,15 @@ This is called RAG, retrieval-augmented generation: first find the right passage
 | [Clean](backend/utils.py) | Joins words split by a hyphen, removes list marks and extra spaces |
 | [Split](backend/passages.py) | Cuts every section into passages at the end of a sentence where it can. The search model reads 128 tokens (pieces of words), so a passage is never longer |
 | [Search](backend/ingest.py) | `paraphrase-multilingual-MiniLM-L12-v2` turns text into vectors, Chroma finds the 10 closest passages |
-| [Rank](backend/answer.py) | `mmarco-mMiniLMv2-L12-H384-v1` reads the question together with each passage and scores it. If the best score is below `NOT_FOUND`, or the question names a person or a place the text never mentions, the answer is "This text does not have the answer". The page then names the missing word and shows the closest passages, and for the demo text also questions they can answer |
-| [Answer](backend/answer.py) | Without an API key: the sentence of the two best passages that fits the question best, quoted word for word. With a [Groq](https://console.groq.com/keys) key: a language model gets the 10 numbered passages and has to put a number after every sentence |
+| [Rank](backend/answer.py) | `mmarco-mMiniLMv2-L12-H384-v1` reads the question together with each passage and scores it. If the question names a person or a place the text never mentions, the answer is "This text does not have the answer" and the missing word. Another spelling of a name is understood: Chernobyl and Chornobyl, the Soviet Union and the USSR. If the best score is below `NOT_FOUND`, no sentence with the answer was found. In both cases the page shows the closest passages, and for the demo text also questions they can answer |
+| [Answer](backend/answer.py) | Without an API key: the sentence of the two best passages that fits the question best, quoted word for word. A question with "when" gets a sentence with a date, and a question about the end of something does not get a sentence about its beginning. If the sentence leans on the one before it ("In the same year…"), that one comes first in grey. If the second sentence scores almost the same, the page warns and quotes both. With a [Groq](https://console.groq.com/keys) key: a language model gets the 10 numbered passages and has to put a number after every sentence |
 | [Show](frontend/src/Entry.jsx) | A label after the quote names its passage. Point at it to read the passage, press it to open the panel with all of them: on the right, on a phone from the bottom. In an answer from a language model the label leads to the closest sentence of its passage |
 
 The server is FastAPI, the interface is React. The rules of `answer.py`, `passages.py` and `utils.py` are the same in the browser demo: there they run in [Pyodide](https://pyodide.org), and the two models run through [Transformers.js](https://huggingface.co/docs/transformers.js).
 
 ### The models in the browser
 
-Together the two models weigh 942 MB. [backend/export_models.py](backend/export_models.py) keeps the words written in Ukrainian letters and the 60,000 most common others, and rounds the weights to 8 bits. That leaves 91 MB. On the same `test` questions the smaller models find the right passage first for 12 of 12 in both languages and refuse 11 of 12 questions without an answer. The quoted sentence holds the fact for 11 of 12 in Ukrainian and 10 of 12 in English, and in English one question that has an answer gets "no answer". Output: [results/browser-models.txt](results/browser-models.txt). With 4 bits the models were 20 MB smaller but answered twice as slowly.
+Together the two models weigh 942 MB. [backend/export_models.py](backend/export_models.py) keeps every word in Ukrainian letters and, from the 60,000 most common words, those in Latin letters, numbers and signs: 53,903 of 250,002. It rounds the weights to 8 bits. That leaves 91 MB. What this costs in quality is in the columns "demo" and "server" of the first table. With 4 bits the models were 20 MB smaller but answered twice as slowly.
 
 The files are in the release [browser-models-1](https://github.com/LatkoArtem/History-RAG-Chatbot/releases/tag/browser-models-1), the Demo workflow downloads them. Both models are published under Apache 2.0: [search](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), [ranking](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1).
 
@@ -111,7 +125,7 @@ cd frontend
 npx vite build --mode pages
 ```
 
-The first command writes the smaller models to `frontend/public/models` and checks them on the questions. `npx vite preview --mode pages` then serves the demo at http://localhost:4173/History-RAG-Chatbot/.
+`export_models.py` writes the smaller models to `frontend/public/models` and checks them on the questions. `npx vite preview --mode pages` then serves the demo at http://localhost:4173/History-RAG-Chatbot/.
 
 ## Tests
 
@@ -122,9 +136,9 @@ pip install -r backend/requirements-dev.txt
 python -m pytest
 ```
 
-They use the real models. They check the rules of `answer.py` without models, the numbers in the table above (one question may differ on another processor), the server over HTTP with files of your own and broken files, the cleaning of the text and `.txt`, `.md` and `.docx` files.
+They use the real models. They check the rules of `answer.py` without models, the numbers of the server in the tables above (one question may differ on another processor), the server over HTTP with files of your own and broken files, the cleaning of the text and `.txt`, `.md` and `.docx` files.
 
-The interface has its own tests. They open the built page in Chrome, with replies in the format of the server instead of the server, and check the labels and the panel of sources, the queue of questions, a failed answer, a file of your own and the page without an answer:
+The interface has its own tests. They open the built page in Chrome, with replies in the format of the server instead of the server, and check the labels and the panel of sources, the queue of questions, a failed answer, a doubtful answer, a file of your own, the page without an answer and the conversation after a reload:
 
 ```bash
 cd frontend
@@ -144,7 +158,8 @@ What was checked and how:
 ## What it does not do yet
 
 - The quality of the answers from the language model is not measured, and this version was not run with a live Groq key.
-- Some questions without an answer still get a quoted sentence: 1 or 2 of 12 in the table above.
+- It answers with sentences of the text and does not explain or sum up. "Tell me about…" and "Who was…" often get only the closest passages.
+- It can quote a wrong sentence without a warning, see the first table. "When did the Berlin Wall fall?" is hard for it: the sentence about the opened border does not mention the wall.
 - It does not remember the previous question, so every question has to be complete.
 - One text at a time, no PDF. In a DOCX it reads the paragraphs and tables of the page itself. Pictures, footnotes, headers and footers, text boxes, content controls, tables inside other tables and text added with Track Changes but not accepted yet are skipped.
 - There are no accounts and no limit on requests. Run the server on your own computer, not on a public one.
