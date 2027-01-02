@@ -24,12 +24,25 @@ export function around(text, quote, before = 60) {
   return `… ${text.slice(text.indexOf(' ', at - before) + 1)}`
 }
 
+/** Текст для показу: один вигляд апострофа, прийменник і число не відриваються від наступного слова, а «Article 5» не розпадається. Довжина та сама. */
+export const nice = (text) => text
+  .replace(/(?<=\p{L})'(?=\p{L})/gu, '’')
+  .replace(/(?<![\p{L}\d’])([а-яіїєґ]{1,2}) /giu, '$1\u00a0')
+  .replace(/(\d) (?=\p{L})/gu, '$1\u00a0')
+  .replace(/(\p{Lu}\p{L}{2,}) (?=\d{1,3}(?!\d))/gu, '$1\u00a0')
+
+/** Назви уривків однієї відповіді. Без розділу або з того самого розділу їх розрізняє номер уривка, якщо індекс його має. */
+export const titles = (sources, passage) => sources.map(({ section, part }) => {
+  if (!section) return passage(part)
+  return part && sources.filter((other) => other.section === section).length > 1 ? `${section}, ${part}` : section
+})
+
 /** Відповідь для буфера обміну: замість номера [1] назва розділу. */
 export const plain = (answer, sources) =>
   answer.replace(/ ?\[(\d+)\]/g, (_, n) => (sources[n - 1].section ? ` (${sources[n - 1].section})` : ''))
 
-/** Запитання, на які точно є відповідь у знайдених уривках, по одному на уривок. */
+/** Запитання, на які точно є відповідь у знайдених уривках, по одному на уривок. Позначку advise має лише те, на що зменшені моделі демо відповіли правильно й упевнено. */
 export function suggest(questions, sources, count = 3) {
-  const found = sources.map(({ text }) => questions.find(({ fact }) => text.includes(fact))?.question)
+  const found = sources.map(({ text }) => questions.find(({ fact, advise }) => advise && text.includes(fact))?.question)
   return [...new Set(found)].filter(Boolean).slice(0, count)
 }

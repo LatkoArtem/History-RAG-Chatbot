@@ -4,6 +4,7 @@ const place = IN_BROWSER ? import('./browser/client.js') : import('./server.js')
 
 const call = (name) => async (...values) => (await place)[name](...values)
 export const status = call('status')
+export const prepare = call('prepare') // лише в браузері
 export const ask = call('ask')
 export const openFile = call('openFile')
 export const closeFile = call('closeFile')

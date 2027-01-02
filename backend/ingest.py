@@ -28,7 +28,7 @@ def make_documents(path, embeddings, tokens=None, overlap=OVERLAP):
     model = embeddings._client  # HuggingFaceEmbeddings не показує токенізатора й межу інакше
     count = lambda text: len(model.tokenizer(text, add_special_tokens=False)["input_ids"])  # noqa: E731
     passages = make_passages(path, count, model.max_seq_length - 2, tokens, overlap)  # два токени службові
-    return [Document(p["text"], metadata={"section": p["section"]}) for p in passages]
+    return [Document(p["text"], metadata={"section": p["section"], "part": p["part"]}) for p in passages]
 
 
 def build_index(path, embeddings, tokens=None, overlap=OVERLAP, name=None):

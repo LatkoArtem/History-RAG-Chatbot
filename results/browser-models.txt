@@ -1,7 +1,41 @@
 $ python backend/export_models.py
 search: 250002 -> 53903 words, 45 MB
 ranking: 250002 -> 53903 words, 46 MB
-uk, tune: answered 24, first by meaning 18, first 20, in 5 24, fact quoted 20, refused 1, missing 12, missing refused 11
-uk, test: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 11
-en, tune: answered 24, first by meaning 19, first 21, in 5 23, fact quoted 22, refused 1, missing 12, missing refused 10
-en, test: answered 12, first by meaning 9, first 12, in 5 12, fact quoted 10, refused 1, missing 12, missing refused 11
+
+uk, tune: answered 40, first by meaning 28, first 31, in 5 39, sure and right 20, sure and wrong 0, unsure, has the fact 13, unsure, no fact 5, refused 2, missing 20, missing refused 12, missing unsure 8, missing quoted 0
+Як постачали їжу місту, коли перекрили дороги? -> None
+Чи підписали мирний договір Північна і Південна Корея? -> (unsure) «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1] «4 квітня 1949 року у Вашингтоні дванадцять держав підписали Північноатлантичний договір.» [3]
+Через що США і СРСР ледь не почали ядерну війну? -> (unsure) «Того ж року США, СРСР і Велика Британія домовилися не випробовувати ядерну зброю в атмосфері, у космосі й під водою.» [1] «Таємно вони також погодилися забрати свої ракети з Туреччини.» [1]
+Коли впав Берлінський мур? -> (unsure) «У 1989 році НДР охопили мирні демонстрації.» [2] «3 жовтня 1990 року Німеччина знову стала однією державою.» [2]
+Розкажи про Чорнобиль -> None
+Коли закінчився план Маршалла? -> (unsure) «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1] «Останню експедицію програми відправили в грудні 1972 року.» [3]
+Коли відкрили кордон у Берліні? -> (unsure) «Щоб зупинити втечі, у ніч на 13 серпня 1961 року влада НДР перекрила кордон посеред міста колючим дротом, а згодом звела бетонну стіну.» [1] «У 1989 році НДР охопили мирні демонстрації.» [2]
+
+uk, test: answered 12, first by meaning 8, first 12, in 5 12, sure and right 10, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+
+uk, plain: answered 16, first by meaning 11, first 14, in 5 15, sure and right 9, sure and wrong 0, unsure, has the fact 5, unsure, no fact 1, refused 1, missing 16, missing refused 11, missing unsure 5, missing quoted 0
+Коли почав діяти план Маршалла? -> (unsure) «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1] «У 1989 році НДР охопили мирні демонстрації.» [2]
+Хто така Роза Паркс? -> None
+
+uk, fresh: answered 16, first by meaning 11, first 15, in 5 16, sure and right 12, sure and wrong 0, unsure, has the fact 2, unsure, no fact 1, refused 1, missing 16, missing refused 11, missing unsure 4, missing quoted 1
+Коли почався серпневий заколот 1991 року? -> None
+Коли закінчилася Карибська криза? -> (unsure) «У жовтні 1962 року американський розвідувальний літак сфотографував на Кубі радянські пускові установки.» [1] «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [3]
+Скільки людей живе в Берліні зараз? -> «Понад два мільйони жителів лишилися без постачання.» [1]
+
+en, tune: answered 40, first by meaning 30, first 33, in 5 38, sure and right 21, sure and wrong 1, unsure, has the fact 14, unsure, no fact 3, refused 1, missing 20, missing refused 12, missing unsure 8, missing quoted 0
+How did food get to the city when the roads were closed? -> None
+What almost led the USA and the USSR to a nuclear war? -> “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1]
+When did the Berlin Wall fall? -> (unsure) “In 1989 peaceful demonstrations spread through the GDR.” [2] “On 3 October 1990 Germany became one state again.” [2]
+When did the Marshall Plan end? -> (unsure) “On 5 June 1947 the US Secretary of State George Marshall spoke at Harvard University and offered to help Europe rebuild.” [1] “The bloc was dissolved on 1 July 1991, while NATO still exists.” [2]
+When was the border in Berlin opened? -> (unsure) “To stop them, on the night of 13 August 1961 the authorities of the GDR closed the border in the middle of the city with barbed wire and later built a concrete wall.” [2] “In 1989 peaceful demonstrations spread through the GDR.” [1]
+
+en, test: answered 12, first by meaning 9, first 12, in 5 12, sure and right 9, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 1, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+When did the war in Algeria end? -> None
+
+en, plain: answered 16, first by meaning 10, first 15, in 5 16, sure and right 11, sure and wrong 0, unsure, has the fact 4, unsure, no fact 1, refused 0, missing 16, missing refused 11, missing unsure 5, missing quoted 0
+When did the Berlin blockade start? -> (unsure) “In June 1948 the Western states introduced a new currency in their zones, the German mark.” [1] “On 12 May 1949 the blockade was lifted.” [2]
+
+en, fresh: answered 16, first by meaning 12, first 14, in 5 15, sure and right 11, sure and wrong 0, unsure, has the fact 4, unsure, no fact 0, refused 1, missing 16, missing refused 10, missing unsure 4, missing quoted 2
+Which countries founded the Commonwealth of Independent States? -> None
+How many people live in Berlin today? -> “More than two million residents were left without supplies.” [1]
+When did the first reactor of the Chornobyl plant start working? -> “On the night of 26 April 1986 the reactor of the fourth unit of the Chornobyl nuclear power plant exploded during a test.” [1]

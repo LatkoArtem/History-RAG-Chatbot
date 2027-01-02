@@ -16,6 +16,7 @@
   --soft: light-dark(#f4f4f4, #2f2f2f); /* бульбашка, мітка, наведення */
   --press: light-dark(#ececec, #424242);
   --line: light-dark(#e5e5e5, #424242);
+  --track: color-mix(in srgb, var(--text-2) 30%, transparent); /* доріжка смужки: видна і на картці файлу */
   --edge: light-dark(#8a8a8a, #8f8f8f); /* межа поля у фокусі */
   /* Текст трьох рівнів, кнопка надсилання, підсвітка, помилка */
   --text: light-dark(#0d0d0d, #ececec);
@@ -25,7 +26,6 @@
   --on-ink: light-dark(#fff, #0d0d0d);
   --mark: light-dark(#ffefa3, #665410);
   --mark-now: light-dark(#ffdc4a, #97790a);
-  --lit: light-dark(#f2b705, #ffd23f); /* рядок у знаку застосунку */
   --error: light-dark(#b3261e, #ffb4ab);
   --veil: light-dark(#0006, #000a);
   --shadow: 0 2px 6px light-dark(#0000000a, #0003);
@@ -62,31 +62,44 @@ a { color: inherit; text-underline-offset: 3px; }
 .soft { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 20px; color: var(--text-2); font-size: 14px; font-weight: 500; }
 .round:active:enabled, .soft:active:enabled, .tool:active, .text:active { background: var(--press); }
 
-progress { width: 72px; height: 4px; border: 0; border-radius: 2px; overflow: hidden; background: var(--press); appearance: none; }
-progress::-webkit-progress-bar { background: var(--press); }
+progress { width: 72px; height: 4px; border: 0; border-radius: 2px; overflow: hidden; background: var(--track); appearance: none; }
+progress::-webkit-progress-bar { background: none; }
 progress::-webkit-progress-value { background: var(--text-2); border-radius: 2px; transition: width .3s; }
 progress::-moz-progress-bar { background: var(--text-2); }
+progress:indeterminate { background: linear-gradient(90deg, var(--track) 30%, var(--text-2) 50%, var(--track) 70%) 0 / 250% 100%; animation: pulse 1.8s linear infinite; }
+progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* Каркас: сторінка з розмовою і, на широкому екрані, панель джерел поруч */
 .app { height: 100dvh; display: flex; }
 .page { position: relative; flex: 1; min-width: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
-header { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px 0 20px; }
-.name { display: flex; align-items: center; gap: 10px; margin-right: 4px; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
-.name svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-.name .lit { stroke: var(--lit); stroke-width: 4.5; }
+/* Розмова м'яко зникає під шапкою й над полем, а не розрізана їхнім краєм */
+header::after, .talk .composer::before { content: ''; position: absolute; z-index: 1; height: 24px; pointer-events: none; }
+header::after { inset: 100% 14px auto 0; background: linear-gradient(var(--bg), transparent); }
+.talk .composer::before { inset: auto calc(-1 * var(--row)) calc(100% + 1px); background: linear-gradient(transparent, var(--bg)); }
+header { position: relative; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px 0 20px; }
+.name { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-left: -6px; padding: 0 6px; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
+.name svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.name rect { fill: light-dark(#0d0d0d, #3a3a3a); stroke: none; }
+.name .lit { stroke: #ffd23f; stroke-width: 5; }
 .text { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 2px; margin-right: auto; padding: 0 6px 0 12px; color: var(--text-2); font-size: 16px; }
 .text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.text strong { display: none; }
 .text .icon { width: 18px; }
 .tool { position: relative; flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .tool .icon { width: 18px; }
 
 /* Меню тексту */
-[popover] { position: fixed; inset: 54px auto auto 16px; width: min(360px, 100vw - 32px); max-height: calc(100dvh - 72px); padding: 20px 8px 8px; border: 0; border-radius: var(--r-m); overflow-y: auto; background: var(--raised); color: inherit; box-shadow: var(--float); }
+[popover] { position: fixed; inset: 54px auto auto 16px; width: min(360px, 100vw - 32px); max-height: calc(100dvh - 72px); padding: 20px 8px 12px; border: 0; border-radius: var(--r-m); overflow-y: auto; background: var(--raised); color: inherit; box-shadow: var(--float); }
 [popover] h2 { padding: 0 12px; font-size: 16px; overflow-wrap: anywhere; }
-[popover] p { padding: 4px 12px 10px; color: var(--text-2); font-size: 15px; }
-[popover] li { padding: 5px 12px; font-size: 15px; }
-[popover] button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 0 12px; font-size: 15px; font-weight: 500; }
-[popover] .quiet { margin-left: auto; font-weight: 400; }
+[popover] p { padding: 4px 12px 10px; color: var(--text-2); font-size: 15px; text-wrap: balance; }
+[popover] li { margin-left: 28px; padding: 3px 12px 3px 2px; font-size: 15px; list-style: disc; }
+[popover] li::marker { color: var(--text-3); }
+[popover] button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 6px 12px; font-size: 15px; font-weight: 500; }
+[popover] .quiet { font-weight: 400; }
+@media (min-width: 761px) { @supports (left: anchor(left)) {
+  .text { anchor-name: --text; }
+  [popover] { position-anchor: --text; left: anchor(left); }
+} }
 
 /* Розмова */
 main { min-height: 0; display: flex; flex-direction: column; align-items: center; }
@@ -94,10 +107,12 @@ main { min-height: 0; display: flex; flex-direction: column; align-items: center
 .column, .composer, .examples, .intro, footer { width: min(var(--column), 100% - 2 * var(--side)); }
 .column { width: 100%; max-width: var(--column); margin: 0 auto; display: grid; gap: 40px; }
 .entry { display: grid; gap: 20px; scroll-margin: 16px; animation: rise var(--slow); }
-.entry > h2 { justify-self: end; max-width: min(80%, 560px); padding: 10px 18px; border-radius: 22px; background: var(--soft); font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
+.entry > h2 { justify-self: end; text-wrap: pretty; max-width: min(80%, 560px); padding: 10px 18px; border-radius: 22px; background: var(--soft); font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
 .answer { min-width: 0; line-height: 1.75; }
 .answer > p { white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
 .answer h3 { margin: 20px 0 4px; color: var(--text-2); font-size: 14px; font-weight: 500; }
+.nearest, .context { color: var(--text-2); }
+.answer > p + p { margin-top: 8px; }
 .actions { display: flex; align-items: center; gap: 2px; margin: 6px 0 0 -10px; }
 .actions .icon { width: 18px; }
 .count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--soft); color: var(--text-2); font-size: 12px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -106,14 +121,20 @@ main { min-height: 0; display: flex; flex-direction: column; align-items: center
 .failed .soft { margin-left: -12px; }
 .waiting { display: grid; gap: 8px; justify-items: start; }
 .waiting progress { width: 200px; }
+
+/* Нижче ще є розмова. Кнопка не займає місця: від'ємне поле кладе її на кінець списку. Вона праворуч від стовпця,
+   а де там вузько, над його правим краєм, де в рядках лише стрілка: посередині вона закривала б текст */
+.to-end { position: relative; z-index: 2; align-self: end; margin: -56px max(var(--side), (100% - var(--column)) / 2 - 56px) 16px 0; background: var(--raised); color: var(--text); box-shadow: var(--float); animation: appear var(--fast); }
 .pulse { color: transparent; background: linear-gradient(90deg, var(--text-2) 35%, light-dark(#b0b0b0, #6f6f6f) 50%, var(--text-2) 65%) 0 / 250% 100%; background-clip: text; -webkit-background-clip: text; animation: pulse 1.8s linear infinite; }
-.switched { display: flex; align-items: center; gap: 16px; color: var(--text-2); font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+.switched { scroll-margin: 32px; display: flex; align-items: center; gap: 16px; color: var(--text-2); font-size: 14px; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .switched::before, .switched::after { content: ''; flex: 1 0 24px; height: 1px; background: var(--line); }
 
 /* Мітка джерела. Кнопка заввишки 40 px, щоб у неї легко влучити, а від'ємні поля не дають їй розсунути рядки */
 .cite { white-space: nowrap; }
-.cite button { position: relative; display: inline-flex; align-items: center; min-height: 40px; margin: -10px 0; vertical-align: middle; border-radius: 12px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 0 9px 0 8px; border-radius: 11px; background: var(--soft); color: var(--text-2); font-size: 12px; font-weight: 500; line-height: 22px; transition: background-color var(--fast), color var(--fast); }
+.cite button { position: relative; display: inline-flex; align-items: center; max-width: min(100%, 320px); min-height: 40px; margin: -10px 0; vertical-align: middle; border-radius: 12px; }
+.cite .short { min-width: 40px; margin: -10px -5px; justify-content: center; }
+.pill { min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px 0 8px; border-radius: 11px; background: var(--soft); color: var(--text-2); font-size: 12px; font-weight: 500; line-height: 22px; transition: background-color var(--fast), color var(--fast); }
+.pill span { overflow: hidden; text-overflow: ellipsis; }
 .pill b { color: var(--text); font-variant-numeric: tabular-nums; }
 .on .pill { background: var(--ink); color: var(--on-ink); }
 .on .pill b { color: inherit; }
@@ -126,16 +147,16 @@ mark { background: var(--mark); color: var(--text); border-radius: 3px; box-deco
 .rows { display: grid; }
 .rows li + li::before, details + details::before { content: ''; display: block; height: 1px; margin: 0 var(--row); background: var(--line); }
 .rows button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 10px var(--row); font-size: 15px; line-height: 1.45; }
-.rows .icon { width: 18px; color: var(--text-3); }
+.rows .icon { width: 18px; margin-left: 12px; color: var(--text-3); } /* разом із проміжком не вужче за .to-end: на телефоні та лежить на стрілці, а не на тексті */
 .rows button > .quiet { white-space: nowrap; }
 .answer .rows { margin: 0 calc(-1 * var(--row)); }
-.what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; text-wrap: pretty; }
 .what b { font-weight: 500; }
-.start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; color: var(--text-2); font-size: 14px; }
+.start { overflow: hidden; color: var(--text-2); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .n { flex: none; align-self: start; min-width: 22px; border-radius: 11px; background: var(--soft); color: var(--text); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* Поле */
-.composer { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; padding: 7px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--raised); box-shadow: var(--shadow); view-transition-name: composer; transition: border-color var(--fast), box-shadow var(--fast); cursor: text; }
+.composer { position: relative; flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; padding: 7px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--raised); box-shadow: var(--shadow); view-transition-name: composer; transition: border-color var(--fast), box-shadow var(--fast); cursor: text; }
 .composer:focus-within { border-color: var(--edge); }
 textarea { width: 100%; max-height: 168px; padding: 8px; border: 0; resize: none; background: none; field-sizing: content; }
 textarea:focus-visible { outline: none; } /* фокус показує межа всього поля */
@@ -152,9 +173,11 @@ textarea::placeholder { color: var(--text-3); opacity: 1; }
 .problem { color: var(--error); font-size: 15px; }
 .problem span { flex: 1; margin: 8px 0; }
 
-footer { flex: none; min-height: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 10px 0 14px; color: var(--text-2); font-size: 13px; text-align: center; }
+footer { flex: none; min-height: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 10px 0 14px; color: var(--text-2); font-size: 13px; text-align: center; text-wrap: balance; }
 .load { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .load progress { width: 40px; }
+.broken { color: var(--error); }
+.load .soft { margin: -10px 0; color: var(--text); font-size: 13px; }
 
 /* Старт */
 .hello { overflow-y: auto; }
@@ -164,11 +187,12 @@ footer { flex: none; min-height: 44px; display: flex; flex-wrap: wrap; justify-c
 .intro p { color: var(--text-2); text-wrap: balance; }
 .examples { margin-top: 20px; padding: 0 16px; }
 .contents { max-width: min(560px, 100% - 2 * var(--side)); margin-top: 20px; color: var(--text-2); font-size: 15px; text-align: center; text-wrap: pretty; overflow-wrap: anywhere; }
-.hello footer { flex: 3 0 auto; align-content: end; padding-top: 32px; }
+/* Від нуля, а не від вмісту: рядок завантаження з'являється внизу й не зсуває заголовка */
+.hello footer { flex: 3 0 0; align-content: end; padding-top: 32px; }
 
 /* Перетягнули файл */
 .drop { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); pointer-events: none; }
-.drop p { display: grid; justify-items: center; gap: 6px; padding: 32px 48px; border: 2px dashed var(--edge); border-radius: var(--r-l); font-weight: 500; }
+.drop p { display: grid; justify-items: center; gap: 6px; padding: 32px 48px; border: 2px dashed var(--edge); border-radius: var(--r-l); background: var(--bg); font-weight: 500; }
 .drop .icon { width: 28px; height: 28px; }
 
 /* Джерела: поруч із розмовою */
@@ -186,7 +210,7 @@ summary::-webkit-details-marker { display: none; }
 summary .icon { align-self: start; width: 18px; height: 22px; color: var(--text-3); transition: rotate var(--fast); }
 [open] > summary .icon { rotate: 180deg; }
 [open] > summary .start { display: none; }
-details > p { padding: 0 var(--row) 16px calc(var(--row) + 34px); font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+details > p { padding: 0 var(--row) 16px calc(var(--row) + 34px); font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
 details mark { animation: found 1.6s ease-out; }
 
 /* Лише для миші: на дотиковому екрані наведення лишалося б після натискання */
@@ -214,13 +238,16 @@ details mark { animation: found 1.6s ease-out; }
 }
 @media (max-width: 760px) {
   :root { --side: 16px; --row: 8px; }
-  header { padding: 0 8px 0 16px; }
+  header { padding: 0 8px 0 12px; }
   .name { margin: 0; }
   .name strong { display: none; }
+  /* Назва застосунку над назвою тексту, обидві в одній кнопці */
+  .text { display: grid; grid-template-columns: minmax(0, auto) 18px; gap: 0 2px; padding: 0 6px; font-size: 14px; line-height: 1.3; }
+  .text strong { grid-column: 1 / -1; display: block; color: var(--text); font-size: 15px; }
   .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* назва кнопки лишається для читалок */
   .short { display: inline; }
   .tool { min-width: 40px; padding: 0 10px; }
-  .log { padding-top: 12px; }
+  .load span { display: none; }
   .column { gap: 32px; }
   .entry > h2 { max-width: 88%; }
   .hello::before { flex: 1 1 0; }
