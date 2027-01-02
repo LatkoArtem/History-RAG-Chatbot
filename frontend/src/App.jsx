@@ -131,7 +131,7 @@ export default function App() {
   const problem = offline ? t.errors.offline : fileError && [
     t.fileErrors[fileError.code]?.(cut(fileError.name, 60)) ?? t.errors[fileError.code], book && t.still(cut(book, 60)),
   ].filter(Boolean).map(nice).join(' ')
-  const turn = ({ book, lang }) => <div className="switched"><span>{book ? t.opened(cut(book, 32)) : t.closed(lang)}</span></div>
+  const turn = ({ book, lang }) => <div className="switched"><span>{nice(book ? t.opened(cut(book, 32)) : t.closed(lang))}</span></div>
 
   return (
     <div className="app"

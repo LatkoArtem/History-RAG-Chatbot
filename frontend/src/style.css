@@ -91,7 +91,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; heigh
 /* Меню тексту */
 [popover] { position: fixed; inset: 54px auto auto 16px; width: min(360px, 100vw - 32px); max-height: calc(100dvh - 72px); padding: 20px 8px 12px; border: 0; border-radius: var(--r-m); overflow-y: auto; background: var(--raised); color: inherit; box-shadow: var(--float); }
 [popover] h2 { padding: 0 12px; font-size: 16px; overflow-wrap: anywhere; }
-[popover] p { padding: 4px 12px 10px; color: var(--text-2); font-size: 15px; }
+[popover] p { padding: 4px 12px 10px; color: var(--text-2); font-size: 15px; text-wrap: balance; }
 [popover] li { margin-left: 28px; padding: 3px 12px 3px 2px; font-size: 15px; list-style: disc; }
 [popover] li::marker { color: var(--text-3); }
 [popover] button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 6px 12px; font-size: 15px; font-weight: 500; }
