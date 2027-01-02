@@ -18,17 +18,20 @@ env.backends.onnx.wasm.wasmPaths = { wasm }
 
 const loaded = {}
 let percent = 0
+let trying = false // після невдачі решта файлів ще довантажується, але пошук від цього не запрацює
 function progress(file) {
-  if (file.status !== 'progress' || !file.total) return
+  if (!trying || file.status !== 'progress' || !file.total) return
   loaded[file.name + file.file] = file
   const files = Object.values(loaded).filter((f) => f.file.endsWith('.onnx'))
   const share = files.reduce((sum, f) => sum + f.loaded / f.total, 0) / 2 // файлів моделей два, і вони майже однакові
   if (Math.floor(share * 100) === percent) return
   percent = Math.floor(share * 100)
-  postMessage({ progress: { load: Math.min(share, .99), failed: false } }) // 1 буде, коли пошук справді готовий
+  postMessage({ progress: { load: Math.min(share, .99) } }) // 1 буде, коли пошук справді готовий
 }
 
 async function start() {
+  trying = true
+  postMessage({ progress: { failed: false } })
   const options = { dtype: 'q8', progress_callback: progress }
   const [{ loadPyodide }, search, ranking, tokenizer] = await Promise.all([
     import(/* @vite-ignore */ `${PYODIDE}pyodide.mjs`),
@@ -41,7 +44,7 @@ async function start() {
   return { python, py: python.pyimport('bridge'), search, ranking, tokenizer }
 }
 let engine
-const ready = () => (engine ??= start().catch((e) => { engine = undefined; throw e })) // наступна спроба почне спочатку
+const ready = () => (engine ??= start().catch((e) => { engine = undefined; trying = false; throw e })) // наступна спроба почне спочатку
 
 async function embed(texts, onBatch) {
   const { search } = await ready()
@@ -55,8 +58,8 @@ async function embed(texts, onBatch) {
 
 async function read(path, name, onBatch) {
   const { py, tokenizer } = await ready()
-  const found = JSON.parse(py.split(path, (text) => tokenizer.encode(text, { add_special_tokens: false }).length, LIMIT))
-  return { name, passages: found, vectors: await embed(found.map((p) => p.text), onBatch), text: found.map((p) => p.text).join('\n') }
+  const { passages, text } = JSON.parse(py.split(path, (text) => tokenizer.encode(text, { add_special_tokens: false }).length, LIMIT))
+  return { name, passages, text, vectors: await embed(passages.map((p) => p.text), onBatch) }
 }
 
 const demo = {}
@@ -130,7 +133,10 @@ onmessage = ({ data: { id, name, values } }) => {
     (result) => postMessage({ id, result }),
     (e) => {
       const known = /^[a-z_]+$/.test(e.message)
-      if (!known) console.error(e)
+      if (!known) {
+        console.error(e)
+        postMessage({ progress: { load: undefined, failed: true } })
+      }
       postMessage({ id, error: known ? e.message : 'no_models' })
     },
   )

@@ -3,13 +3,14 @@ import json
 from pathlib import Path
 
 from answer import answer
-from passages import make_passages
+from passages import all_text, make_passages
 
 steps = None
 
 
 def split(path, count, limit):
-    return json.dumps(make_passages(Path(path), count, limit))
+    passages = make_passages(Path(path), count, limit)
+    return json.dumps({"passages": passages, "text": all_text(passages)})
 
 
 def begin(question, text):

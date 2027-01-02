@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { around, cut, plain, split, suggest } from '../src/quotes.js'
+import { around, cut, nice, plain, split, suggest, titles } from '../src/quotes.js'
 
 const demo = (name) => readFileSync(new URL(`../../backend/demo/${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 
@@ -24,6 +24,19 @@ test('the card starts shortly before the quoted sentence', () => {
   assert.match(around(text, 'Quoted sentence.'), /^… (Word ){11,13}Quoted sentence\.$/)
   assert.equal(around('Short. Quoted.', 'Quoted.'), 'Short. Quoted.')
   assert.equal(around(text), text)
+})
+
+test('short words and numbers stay with the next word, and the apostrophe is one everywhere', () => {
+  assert.equal(nice("Війна у В'єтнамі й 15 грудня 2000 року"), 'Війна у\u00a0В’єтнамі й\u00a015\u00a0грудня 2000\u00a0року')
+  assert.equal(nice("On 20 July the 'Eagle' landed"), "On 20\u00a0July the 'Eagle' landed")
+  assert.equal(nice('about 50 thousand'), 'about 50\u00a0thousand')
+})
+
+test('passages of one section and passages without a section can be told apart', () => {
+  const passage = (n) => `Passage ${n}`
+  assert.deepEqual(titles([{ section: 'NATO', part: 2 }, { section: 'Korea', part: 1 }, { section: 'NATO', part: 1 }], passage), ['NATO, 2', 'Korea', 'NATO, 1'])
+  assert.deepEqual(titles([{ section: '', part: 3 }], passage), ['Passage 3'])
+  assert.deepEqual(titles([{ section: 'NATO' }, { section: 'NATO' }], passage), ['NATO', 'NATO']) // індекс, збудований раніше
 })
 
 test('a copied answer names the section and not the number', () => {

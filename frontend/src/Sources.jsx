@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import Icon from './Icon'
-import { cut, split } from './quotes'
+import { Start } from './Entry'
+import { nice, split, titles } from './quotes'
 
 const query = matchMedia('(min-width: 1024px)')
 const onChange = (listener) => { query.addEventListener('change', listener); return () => query.removeEventListener('change', listener) }
@@ -10,7 +11,8 @@ export default function Sources({ t, shown, onClose }) {
   const box = useRef(null)
   const wide = useSyncExternalStore(onChange, () => query.matches)
   const { entry, source: chosen, open } = shown
-  const sources = entry.sources.map((source, i) => ({ ...source, n: i + 1 }))
+  const names = titles(entry.sources, t.passage)
+  const sources = entry.sources.map((source, i) => ({ ...source, n: i + 1, name: names[i] }))
   const cited = sources.filter((source) => source.quotes.length > 0)
   const rest = sources.filter((source) => !source.quotes.length)
 
@@ -22,6 +24,18 @@ export default function Sources({ t, shown, onClose }) {
     else dialog.showModal()
     return () => dialog.close()
   }, [open, wide])
+  // На телефоні панель виглядає окремим екраном, тож «назад» закриває її, а не сторінку
+  const onBack = useEffectEvent(onClose)
+  useEffect(() => {
+    if (!open || wide) return
+    const back = () => onBack()
+    history.pushState('sources', '')
+    addEventListener('popstate', back)
+    return () => {
+      removeEventListener('popstate', back)
+      if (history.state === 'sources') history.back()
+    }
+  }, [open, wide])
   useEffect(() => {
     if (!shown.open) return
     const source = box.current.querySelector(`[data-n="${shown.source}"]`)
@@ -32,13 +46,13 @@ export default function Sources({ t, shown, onClose }) {
     source.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' })
   }, [shown])
 
-  const item = ({ n, section, text, quotes }) => (
+  const item = ({ n, name, text, quotes }) => (
     <details key={`${entry.id}-${n}`} data-n={n} open={quotes.length > 0 || chosen === n}>
       <summary>
-        <span className="n">{n}</span> <span className="what">{section && <b>{section}</b>} <span className="start">{cut(text, 100)}</span></span>
+        <span className="n">{n}</span> <span className="what"><b>{nice(name)}</b> <Start text={text} /></span>
         <Icon name="down" />
       </summary>
-      <p>{split(text, quotes).map(([part, used], i) => (used ? <mark key={i}>{part}</mark> : part))}</p>
+      <p>{split(text, quotes).map(([part, used], i) => (used ? <mark key={i}>{nice(part)}</mark> : nice(part)))}</p>
     </details>
   )
 
@@ -51,7 +65,7 @@ export default function Sources({ t, shown, onClose }) {
           <button className="round" aria-label={t.close} title={t.close} onClick={onClose}><Icon name="close" /></button>
         </div>
         <div className="list" tabIndex={0} role="group" aria-label={entry.question}>
-          <p className="asked">{entry.question}</p>
+          <p className="asked">{nice(entry.question)}</p>
           {cited.length > 0 && <h3>{t.cited}</h3>}
           {cited.map(item)}
           {rest.length > 0 && <h3>{cited.length > 0 ? t.alsoRead : t.closest}</h3>}
