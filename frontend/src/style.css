@@ -147,7 +147,7 @@ mark { background: var(--mark); color: var(--text); border-radius: 3px; box-deco
 .rows { display: grid; }
 .rows li + li::before, details + details::before { content: ''; display: block; height: 1px; margin: 0 var(--row); background: var(--line); }
 .rows button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 10px var(--row); font-size: 15px; line-height: 1.45; }
-.rows .icon { width: 18px; color: var(--text-3); }
+.rows .icon { width: 18px; margin-left: 12px; color: var(--text-3); } /* разом із проміжком не вужче за .to-end: на телефоні та лежить на стрілці, а не на тексті */
 .rows button > .quiet { white-space: nowrap; }
 .answer .rows { margin: 0 calc(-1 * var(--row)); }
 .what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; text-wrap: pretty; }

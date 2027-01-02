@@ -143,6 +143,8 @@ test('the button to the end of the conversation covers no text and leaves at the
       return found
     })
     assert.deepEqual(covered, [], `${size.width}`)
+    const edge = await page.locator('.what:not(:has(.start))').evaluateAll((texts) => Math.max(...texts.map((text) => text.getBoundingClientRect().right)))
+    assert.ok((await button.boundingBox()).x >= edge, `${size.width}: порада сягає ${edge}`)
     await button.click()
     await button.waitFor({ state: 'detached' })
   }
