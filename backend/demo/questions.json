@@ -37,7 +37,11 @@
     {"question": "Коли почалася Корейська війна?", "fact": "25 червня 1950 року"},
     {"question": "Коли закінчилася Корейська війна?", "fact": "27 липня 1953 року"},
     {"question": "Коли збудували Берлінський мур?", "fact": "13 серпня 1961 року", "advise": true},
-    {"question": "Коли створили ООН?", "fact": "підписали 26 червня 1945 року", "advise": true}
+    {"question": "Коли створили ООН?", "fact": "підписали 26 червня 1945 року", "advise": true},
+    {"question": "Хто був першим чоловіком у космосі?", "fact": "Гагарін першим облетів"},
+    {"question": "Хто першим полетів у космос?", "fact": "Гагарін першим облетів"},
+    {"question": "Коли закінчився план Маршалла?", "fact": "до кінця 1951 року"},
+    {"question": "Коли відкрили кордон у Берліні?", "fact": "Увечері 9 листопада"}
    ],
    "missing": [
     "Коли почалася війна у В'єтнамі?",
@@ -57,7 +61,9 @@
     "Скільки людей загинуло від аварії на ЧАЕС?",
     "Коли почалася Друга світова війна?",
     "привіт",
-    "Коли помер Горбачов?"
+    "Коли помер Горбачов?",
+    "Хто останнім ступив на Місяць?",
+    "Коли зупинили перший реактор станції?"
    ]
   },
   "test": {
@@ -127,6 +133,44 @@
     "Хто виграв чемпіонат світу з футболу 1966 року?",
     "Коли почалася війна в Іраку?"
    ]
+  },
+  "fresh": {
+   "answered": [
+    {"question": "Де народився Сергій Корольов?", "fact": "уродженець Житомира"},
+    {"question": "Коли Греція і Туреччина вступили в НАТО?", "fact": "У 1952 році до союзу приєдналися Греція"},
+    {"question": "Яка завширшки демілітаризована зона в Кореї?", "fact": "близько чотирьох кілометрів"},
+    {"question": "Коли відбулася остання експедиція «Аполлона»?", "fact": "в грудні 1972 року"},
+    {"question": "Коли зістикувалися «Союз» і «Аполлон»?", "fact": "У липні 1975 року"},
+    {"question": "Хто чекав на орбіті, поки Армстронг ходив по Місяцю?", "fact": "Майкл Коллінз чекав"},
+    {"question": "Коли почався серпневий заколот 1991 року?", "fact": "19 серпня 1991 року його спробували"},
+    {"question": "Коли заарештували Розу Паркс?", "fact": "1 грудня 1955 року"},
+    {"question": "Хто підписав угоду в Біловезькій пущі?", "fact": "керівники України, Росії та Білорусі"},
+    {"question": "У якій країні помітили радіацію після Чорнобиля?", "fact": "помітили у Швеції"},
+    {"question": "Коли закінчилася Карибська криза?", "fact": "28 жовтня Микита Хрущов"},
+    {"question": "Коли створили Організацію африканської єдності?", "fact": "створена 1963 року"},
+    {"question": "Коли в США заборонили окремі школи?", "fact": "У травні 1954 року Верховний суд"},
+    {"question": "Коли Радянський Союз перекрив дороги до Західного Берліна?", "fact": "24 червня 1948 року СРСР перекрив"},
+    {"question": "Скільки людей жило в Західному Берліні під час блокади?", "fact": "Понад два мільйони жителів"},
+    {"question": "Хто такий Джордж Маршалл?", "fact": "державний секретар США Джордж Маршалл"}
+   ],
+   "missing": [
+    "Коли Гітлер прийшов до влади?",
+    "Хто сконструював ракету для польоту на Місяць?",
+    "Коли Китай вступив до ООН?",
+    "Скільки людей живе в Берліні зараз?",
+    "Хто був першим президентом Гани?",
+    "Коли СРСР вступив у війну з Німеччиною?",
+    "Хто така Лайка?",
+    "Коли помер Нельсон Мандела?",
+    "Яка довжина Берлінського муру?",
+    "Коли народилася Роза Паркс?",
+    "Хто був президентом Франції в 1960 році?",
+    "Коли вперше злетів «Шатл»?",
+    "Скільки людей живе в Україні?",
+    "Коли розпалася Чехословаччина?",
+    "Коли запрацював перший реактор Чорнобильської станції?",
+    "Хто такий Че Гевара?"
+   ]
   }
  },
  "en": {
@@ -167,7 +211,11 @@
     {"question": "When did the Korean War begin?", "fact": "On 25 June 1950"},
     {"question": "When did the Korean War end?", "fact": "On 27 July 1953 an armistice"},
     {"question": "When was the Berlin Wall built?", "fact": "13 August 1961", "advise": true},
-    {"question": "When was the UN founded?", "fact": "signed on 26 June 1945", "advise": true}
+    {"question": "When was the UN founded?", "fact": "signed on 26 June 1945", "advise": true},
+    {"question": "Who was the first man in space?", "fact": "Gagarin was the first to fly"},
+    {"question": "Who was the first person in space?", "fact": "Gagarin was the first to fly"},
+    {"question": "When did the Marshall Plan end?", "fact": "to the end of 1951"},
+    {"question": "When was the border in Berlin opened?", "fact": "On the evening of 9 November"}
    ],
    "missing": [
     "When did the Vietnam War begin?",
@@ -187,7 +235,9 @@
     "How many people died in Chernobyl?",
     "When did the Second World War begin?",
     "hello",
-    "When did Gorbachev die?"
+    "When did Gorbachev die?",
+    "Who was the last man on the Moon?",
+    "When was the first reactor of the plant stopped?"
    ]
   },
   "test": {
@@ -256,6 +306,44 @@
     "How old was Gagarin when he flew into space?",
     "Who won the 1966 World Cup?",
     "When did the war in Iraq begin?"
+   ]
+  },
+  "fresh": {
+   "answered": [
+    {"question": "Where was Serhii Korolov born?", "fact": "born in Zhytomyr"},
+    {"question": "How many people lived in West Berlin during the blockade?", "fact": "More than two million residents"},
+    {"question": "When did Greece and Turkey join NATO?", "fact": "joined the alliance in 1952"},
+    {"question": "Who was George Marshall?", "fact": "Secretary of State George Marshall"},
+    {"question": "How wide is the demilitarized zone in Korea?", "fact": "about four kilometres wide"},
+    {"question": "When was the last Apollo expedition launched?", "fact": "launched in December 1972"},
+    {"question": "When did the Soyuz and Apollo spacecraft dock?", "fact": "In July 1975"},
+    {"question": "Who waited in orbit while Armstrong walked on the Moon?", "fact": "Michael Collins waited"},
+    {"question": "When did the 1991 coup start?", "fact": "On 19 August 1991"},
+    {"question": "When was Rosa Parks arrested?", "fact": "On 1 December 1955"},
+    {"question": "Which countries founded the Commonwealth of Independent States?", "fact": "leaders of Ukraine, Russia and Belarus"},
+    {"question": "Which country noticed the radiation from Chornobyl first?", "fact": "noticed in Sweden"},
+    {"question": "When did the Cuban Missile Crisis end?", "fact": "On 28 October Nikita Khrushchev"},
+    {"question": "When was the Organisation of African Unity created?", "fact": "created in Addis Ababa in 1963"},
+    {"question": "When did separate schools become illegal in the USA?", "fact": "In May 1954 the Supreme Court"},
+    {"question": "When did the Soviet Union close the roads to West Berlin?", "fact": "on 24 June 1948, the USSR closed"}
+   ],
+   "missing": [
+    "When did Hitler come to power?",
+    "Who designed the Moon rocket?",
+    "When did China join the UN?",
+    "How many people live in Berlin today?",
+    "Who was the first president of Ghana?",
+    "When did the Soviet Union enter the war with Germany?",
+    "Who was Laika?",
+    "When did Nelson Mandela die?",
+    "How long was the Berlin Wall?",
+    "When was Rosa Parks born?",
+    "Who was the president of France in 1960?",
+    "When did the Space Shuttle first fly?",
+    "What is the population of Ukraine?",
+    "When did Czechoslovakia split?",
+    "When did the first reactor of the Chornobyl plant start working?",
+    "Who was Che Guevara?"
    ]
   }
  }
