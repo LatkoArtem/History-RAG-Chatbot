@@ -12,24 +12,27 @@ Answers questions about a history text and quotes the sentence the answer comes 
 | Checked on 32 plain questions per language | Ukrainian, demo | Ukrainian, server | English, demo | English, server |
 |---|---|---|---|---|
 | **16 questions with an answer in the text** | | | | |
-| The passage with the answer comes first, search by meaning only | 11 | 12 | 10 | 12 |
-| The passage with the answer comes first after the second model | 14 | 14 | 15 | 14 |
-| Quotes the right sentence | 9 | 9 | 11 | 11 |
-| Says it is not sure, and one of the two quotes is right | 5 | 5 | 3 | 2 |
-| Says it is not sure, and both quotes are wrong | 0 | 0 | 1 | 2 |
-| Quotes a wrong sentence and does not warn | 1 | 1 | 1 | 1 |
-| Says it found no answer | 1 | 1 | 0 | 0 |
+| The passage with the answer comes first, search by meaning only | 11 | 11 | 12 | 14 |
+| The passage with the answer comes first after the second model | 15 | 15 | 14 | 15 |
+| Quotes the right sentence | 12 | 12 | 11 | 14 |
+| Says it is not sure, and one of the two quotes is right | 2 | 3 | 4 | 2 |
+| Says it is not sure, and both quotes are wrong | 1 | 1 | 0 | 0 |
+| Quotes a wrong sentence and does not warn | 0 | 0 | 0 | 0 |
+| Says it found no answer | 1 | 0 | 1 | 0 |
 | **16 questions without an answer in the text** | | | | |
-| Says it found no answer | 11 | 11 | 11 | 12 |
-| Says it is not sure and quotes the closest sentences | 4 | 4 | 5 | 4 |
-| Quotes a sentence and does not warn | 1 | 1 | 0 | 0 |
+| Says it found no answer | 11 | 10 | 10 | 11 |
+| Says it is not sure and quotes the closest sentences | 4 | 5 | 4 | 1 |
+| Quotes a sentence and does not warn | 1 | 1 | 2 | 4 |
 
-The demo runs smaller models than the server, [see below](#the-models-in-the-browser), so the two differ a little. These are questions a person asks first, like "When did Gagarin fly to space?". They were written before the rules for dates and for doubt and run once after them. The rules were chosen on 54 other questions per language, and the 24 questions of an earlier check were run again:
+The demo runs smaller models than the server, [see below](#the-models-in-the-browser), so the two differ a little. These are questions a person asks first, like "When was Rosa Parks arrested?". They were written before the last change of the rules and run once after it. That run led to one more rule: a question about a birth or a death gets an answer without a warning only if the sentence speaks about it. It turned one answer in the table into a warning: before it the English demo had 3 in the last row.
+
+The other rules were chosen on 60 questions per language, and the questions of two earlier checks were run again. One of those questions, about the start of the Marshall Plan, showed a mistake that is now fixed:
 
 | Right sentence without a warning, right one of two with a warning | Ukrainian, demo | Ukrainian, server | English, demo | English, server |
 |---|---|---|---|---|
-| 36 questions used to choose the rules, `tune` | 19 and 11 | 18 and 12 | 21 and 12 | 22 and 9 |
-| 12 questions of the earlier check, `test` | 10 and 2 | 10 and 2 | 9 and 1 | 9 and 3 |
+| 40 questions used to choose the rules, `tune` | 20 and 13 | 19 and 13 | 21 and 14 | 23 and 11 |
+| 12 questions of the first check, `test` | 10 and 2 | 10 and 2 | 9 and 2 | 10 and 2 |
+| 16 questions of the second check, `plain` | 9 and 5 | 9 and 5 | 11 and 4 | 11 and 3 |
 
 All questions are in [backend/demo/questions.json](backend/demo/questions.json), and every wrong answer is listed in [results/answers.txt](results/answers.txt) for the server and [results/browser-models.txt](results/browser-models.txt) for the demo. The demo text and the questions were written for this project, so the numbers say little about a real textbook. They do not measure answers from a language model.
 
@@ -57,14 +60,14 @@ This is called RAG, retrieval-augmented generation: first find the right passage
 | [Split](backend/passages.py) | Cuts every section into passages at the end of a sentence where it can. The search model reads 128 tokens (pieces of words), so a passage is never longer |
 | [Search](backend/ingest.py) | `paraphrase-multilingual-MiniLM-L12-v2` turns text into vectors, Chroma finds the 10 closest passages |
 | [Rank](backend/answer.py) | `mmarco-mMiniLMv2-L12-H384-v1` reads the question together with each passage and scores it. If the question names a person or a place the text never mentions, the answer is "This text does not have the answer" and the missing word. Another spelling of a name is understood: Chernobyl and Chornobyl, the Soviet Union and the USSR. If the best score is below `NOT_FOUND`, no sentence with the answer was found. In both cases the page shows the closest passages, and for the demo text also questions they can answer |
-| [Answer](backend/answer.py) | Without an API key: the sentence of the two best passages that fits the question best, quoted word for word. A question with "when" gets a sentence with a date, and a question about the end of something does not get a sentence about its beginning. If the sentence leans on the one before it ("In the same year…"), that one comes first in grey. If the second sentence scores almost the same, the page warns and quotes both. With a [Groq](https://console.groq.com/keys) key: a language model gets the 10 numbered passages and has to put a number after every sentence |
+| [Answer](backend/answer.py) | Without an API key: the sentence of the two best passages that fits the question best, quoted word for word. A question with "when" gets a sentence with a date, and a sentence about the right end of the event, its beginning or its end, gets extra points. If the sentence leans on the one before it ("In the same year…"), that one comes first in grey. The page warns and quotes two sentences if the second one scores almost the same, or if the first one seems to be about something else: about the last when the question is about the first, about a woman when it is about anyone, or about a date but not about the beginning or the end. The second one may come from the third passage. With a [Groq](https://console.groq.com/keys) key: a language model gets the 10 numbered passages and has to put a number after every sentence |
 | [Show](frontend/src/Entry.jsx) | A label after the quote names its passage. Point at it to read the passage, press it to open the panel with all of them: on the right, on a phone from the bottom. In an answer from a language model the label leads to the closest sentence of its passage |
 
 The server is FastAPI, the interface is React. The rules of `answer.py`, `passages.py` and `utils.py` are the same in the browser demo: there they run in [Pyodide](https://pyodide.org), and the two models run through [Transformers.js](https://huggingface.co/docs/transformers.js).
 
 ### The models in the browser
 
-Together the two models weigh 942 MB. [backend/export_models.py](backend/export_models.py) keeps every word in Ukrainian letters and, from the 60,000 most common words, those in Latin letters, numbers and signs: 53,903 of 250,002. It rounds the weights to 8 bits. That leaves 91 MB. What this costs in quality is in the columns "demo" and "server" of the first table. With 4 bits the models were 20 MB smaller but answered twice as slowly.
+Together the two models weigh 942 MB. [backend/export_models.py](backend/export_models.py) keeps every word in Ukrainian letters and, from the 60,000 most common words, those in Latin letters, numbers and signs: 53,903 of 250,002. It rounds the weights to 8 bits. That leaves 91 MB. What this costs in quality is in the columns "demo" and "server" of the first table. With 4 bits the models were 20 MB smaller but answered twice as slowly. The 8-bit models round all texts of one run together, so the page scores them one at a time: then the score of a text does not depend on its neighbours.
 
 The files are in the release [browser-models-1](https://github.com/LatkoArtem/History-RAG-Chatbot/releases/tag/browser-models-1), the Demo workflow downloads them. Both models are published under Apache 2.0: [search](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), [ranking](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1).
 
@@ -138,7 +141,7 @@ python -m pytest
 
 They use the real models. They check the rules of `answer.py` without models, the numbers of the server in the tables above (one question may differ on another processor), the server over HTTP with files of your own and broken files, the cleaning of the text and `.txt`, `.md` and `.docx` files.
 
-The interface has its own tests. They open the built page in Chrome, with replies in the format of the server instead of the server, and check the labels and the panel of sources, the queue of questions, a failed answer, a doubtful answer, a file of your own, the page without an answer and the conversation after a reload:
+The interface has its own tests. They open the built page in Chrome, with replies in the format of the server instead of the server, and check the labels and the panel of sources, the queue of questions, a failed answer, a doubtful answer, a file of your own, the page without an answer, the button to the end of the conversation and the conversation after a reload:
 
 ```bash
 cd frontend
@@ -151,6 +154,7 @@ GitHub Actions runs both.
 What was checked and how:
 
 - The browser demo: in Chrome at widths 360, 390, 768 and 1440, in both languages, in the light and the dark theme, with a `.docx` of my own and a broken file, and with the download of the models blocked. The server version with both models: the same steps at 1440 in English and at 390 in Ukrainian.
+- The numbers of the demo were measured with the same small models in Python. Then the 64 questions of the first table were asked on the page in Chrome: every answer fell into the same row of the table, and one had another second sentence.
 - Requests to Groq: only against a local stub server that repeats the format from its documentation. How the page shows such an answer was checked with a made-up one.
 
 <img src="assets/screens/phone.webp" alt="The page on a phone in Ukrainian. The sources are open from the bottom over the conversation, and the sentence about Armstrong is highlighted in passage 1, the space race" width="40%">
@@ -159,7 +163,7 @@ What was checked and how:
 
 - The quality of the answers from the language model is not measured, and this version was not run with a live Groq key.
 - It answers with sentences of the text and does not explain or sum up. "Tell me about…" and "Who was…" often get only the closest passages.
-- It can quote a wrong sentence without a warning, see the first table. "When did the Berlin Wall fall?" is hard for it: the sentence about the opened border does not mention the wall.
+- It can quote a wrong sentence without a warning, mostly when the text has no answer, see the first table: "How many people live in Berlin today?" gets the two million residents of the blockade. "When did the Berlin Wall fall?" gets a warning and two other dates: the sentence about the opened border does not mention the wall. "When did the Marshall Plan end?" gets a warning too, because the sentence with the years does not name the plan.
 - It does not remember the previous question, so every question has to be complete.
 - One text at a time, no PDF. In a DOCX it reads the paragraphs and tables of the page itself. Pictures, footnotes, headers and footers, text boxes, content controls, tables inside other tables and text added with Track Changes but not accepted yet are skipped.
 - There are no accounts and no limit on requests. Run the server on your own computer, not on a public one.
