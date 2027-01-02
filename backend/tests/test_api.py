@@ -52,7 +52,9 @@ def test_file_from_the_page_and_back_to_the_demo(start):
     assert status.json() == {"book": "Замки & мости.md", "model": None, "passages": 1, "sections": ["Замки"]}
     assert ask(client, "Коли збудували замок?", "en").json() == {
         "answer": "«Замок збудували 1410 року.» [1]",
-        "sources": [{"section": "Замки", "text": "Замок збудували 1410 року.", "quotes": ["Замок збудували 1410 року."]}],
+        "sources": [{"section": "Замки", "part": 1, "text": "Замок збудували 1410 року.", "quotes": ["Замок збудували 1410 року."]}],
+        "sure": True,
+        "context": [""],
     }
     assert start().get("/status").json()["book"] == "Замки & мости.md"  # файл лишається й після перезапуску
     send(client, "new.txt", "Замок збудували 1530 року.".encode())

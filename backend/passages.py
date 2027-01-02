@@ -70,7 +70,7 @@ def split_body(text, count, limit, overlap, ends=("\n\n", "\n", SENTENCE_END, " 
 
 
 def make_passages(path, count, limit, tokens=None, overlap=OVERLAP):
-    """[{"section", "text"}]. count рахує токени, limit: скільки їх читає модель пошуку.
+    """[{"section", "part", "text"}]. part: який це за порядком уривок розділу. count рахує токени, limit: скільки їх читає модель пошуку.
 
     Усе, що довше, модель мовчки відкидає, і знайти відкинуте вже не можна.
     """
@@ -80,7 +80,13 @@ def make_passages(path, count, limit, tokens=None, overlap=OVERLAP):
     sections = split_sections(read_text(path))
     if not sections:
         raise ValueError(f"{path.name}: the file has no text.")
-    return [{"section": title, "text": text} for title, body in sections for text in split_body(body, count, tokens, overlap)]
+    return [{"section": title, "part": part, "text": text}
+            for title, body in sections for part, text in enumerate(split_body(body, count, tokens, overlap), 1)]
+
+
+def all_text(passages):
+    """Увесь текст із назвами розділів: у ньому answer.py шукає назви із запитання."""
+    return "\n".join(f"{p['section']}. {p['text']}" for p in passages)
 
 
 def split_sentences(text):

@@ -1,4 +1,4 @@
-"""Готує обидві моделі пошуку для демо в браузері: з 942 МБ лишається близько 95.
+"""Готує обидві моделі пошуку для демо в браузері: з 942 МБ лишається 91.
 
     pip install onnx onnxruntime
     python backend/export_models.py
@@ -22,7 +22,7 @@ from transformers import AutoModel, AutoModelForSequenceClassification, AutoToke
 
 from check_answers import check
 from config import DEMO_TEXTS, EMBEDDING_MODEL, RANKING_MODEL, ROOT
-from passages import make_passages
+from passages import all_text, make_passages
 from rag_bot import Book
 
 FOLDER = ROOT / "frontend/public/models"
@@ -92,7 +92,7 @@ class SmallBook(Book):
     def __init__(self, path, search, ranking):
         count = lambda text: len(search.tokenizer.encode(text, add_special_tokens=False).ids)  # noqa: E731
         self.found = make_passages(path, count, 126)
-        self.text = "\n".join(p["text"] for p in self.found)
+        self.text = all_text(self.found)
         self.model, self.ranking = search, ranking
         self.vectors = np.array([self.vector(p["text"]) for p in self.found])
 
@@ -114,5 +114,6 @@ if __name__ == "__main__":
     search, ranking = Small(FOLDER / "search"), Small(FOLDER / "ranking")
     for lang, path in DEMO_TEXTS.items():
         for part, questions in json.loads(path.with_name("questions.json").read_text(encoding="utf-8"))[lang].items():
-            counts, _ = check(SmallBook(path, search, ranking), questions)
-            print(f"{lang}, {part}:", ", ".join(f"{name} {n}" for name, n in counts.items()))
+            counts, failures = check(SmallBook(path, search, ranking), questions)
+            print(f"\n{lang}, {part}:", ", ".join(f"{name} {n}" for name, n in counts.items()))
+            print(*failures, sep="\n")

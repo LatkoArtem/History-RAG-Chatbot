@@ -1,27 +1,38 @@
 $ python backend/check_answers.py
 
-uk, tune, 24 passages: answered 24, first by meaning 19, first 20, in 5 24, fact quoted 19, refused 2, missing 12, missing refused 11
+uk, tune, 24 passages: answered 36, first by meaning 26, first 29, in 5 36, sure and right 18, sure and wrong 2, unsure, has the fact 12, unsure, no fact 1, refused 3, missing 18, missing refused 12, missing unsure 5, missing quoted 1
 Хто може заблокувати рішення Ради Безпеки? -> None
 Як постачали їжу місту, коли перекрили дороги? -> None
-Коли виникли ФРН і НДР? -> «3 жовтня 1990 року Німеччина знову стала однією державою.» [1]
 Чи підписали мирний договір Північна і Південна Корея? -> «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1]
 Через що США і СРСР ледь не почали ядерну війну? -> «Того ж року США, СРСР і Велика Британія домовилися не випробовувати ядерну зброю в атмосфері, у космосі й під водою.» [1]
+Коли об'єдналася Німеччина? -> (unsure) «3 жовтня 1990 року Німеччина знову стала однією державою.» [1] «У 1952 році до союзу приєдналися Греція і Туреччина, а в 1955 році Західна Німеччина.» [2]
+Коли впав Берлінський мур? -> (unsure) «У 1989 році НДР охопили мирні демонстрації.» [2] «3 жовтня 1990 року Німеччина знову стала однією державою.» [2]
+Розкажи про Чорнобиль -> None
 Коли запровадили євро? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
 
-en, tune, 24 passages: answered 24, first by meaning 18, first 23, in 5 24, fact quoted 21, refused 2, missing 12, missing refused 10
+en, tune, 24 passages: answered 36, first by meaning 26, first 32, in 5 36, sure and right 22, sure and wrong 0, unsure, has the fact 9, unsure, no fact 2, refused 3, missing 18, missing refused 11, missing unsure 7, missing quoted 0
 How much money did America give to rebuild Europe? -> None
+Why did Poland not receive American aid? -> (unsure) “The USSR refused to take part and made the countries of Eastern Europe refuse, including Czechoslovakia and Poland, which had shown interest at first.” [1] “The aid came from 1948 to the end of 1951.” [1]
 How did food get to the city when the roads were closed? -> None
-What almost led the USA and the USSR to a nuclear war? -> “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1]
-In which city was Yuri Gagarin born? -> “His name was kept secret until his death.” [1]
-When was the euro introduced? -> “Its Charter was signed on 26 June 1945 at a conference in San Francisco, and it came into force on 24 October of the same year.” [1]
+What almost led the USA and the USSR to a nuclear war? -> (unsure) “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1] “In secret it also agreed to take its own missiles out of Turkey.” [1]
+When did the Berlin Wall fall? -> (unsure) “In 1989 peaceful demonstrations spread through the GDR.” [2] “On 3 October 1990 Germany became one state again.” [2]
+Tell me about Chernobyl -> None
+When was Kravchuk elected president? -> (unsure) “On the same day Leonid Kravchuk was elected the first president.” [1] “On 1 December 1991 a national referendum confirmed it: more than 90 per cent of the voters said yes.” [1]
 
 $ python backend/check_answers.py test
 
-uk, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 10
-Коли припинив існування Варшавський договір? -> «Невдовзі після цього, 14 травня 1955 року, СРСР і сім країн Східної Європи створили власний військовий блок, Організацію Варшавського договору.» [1]
-Скільки важив перший супутник? -> «4 жовтня 1957 року СРСР вивів на орбіту перший штучний супутник Землі.» [1]
-Скільки людей захворіло через аварію на Чорнобильській станції? -> «Жителів Прип'яті, майже 50 тисяч людей, вивезли лише 27 квітня.» [1]
+uk, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, sure and right 10, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 12, missing refused 10, missing unsure 2, missing quoted 0
 
-en, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 11
-When did the Warsaw Pact stop existing? -> “Soon after that, on 14 May 1955, the USSR and seven countries of Eastern Europe created a military bloc of their own, the Warsaw Pact.” [1]
-How many people fell ill because of the accident at the Chornobyl plant? -> “On the night of 26 April 1986 the reactor of the fourth unit of the Chornobyl nuclear power plant exploded during a test.” [1]
+en, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, sure and right 9, sure and wrong 0, unsure, has the fact 3, unsure, no fact 0, refused 0, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+
+$ python backend/check_answers.py plain
+
+uk, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 15, sure and right 9, sure and wrong 1, unsure, has the fact 5, unsure, no fact 0, refused 1, missing 16, missing refused 11, missing unsure 4, missing quoted 1
+Коли почав діяти план Маршалла? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
+Хто така Роза Паркс? -> None
+Скільки людей загинуло під час блокади Берліна? -> «Понад два мільйони жителів лишилися без постачання.» [1]
+
+en, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 16, sure and right 11, sure and wrong 1, unsure, has the fact 2, unsure, no fact 2, refused 0, missing 16, missing refused 12, missing unsure 4, missing quoted 0
+When did the Marshall Plan start? -> “On 5 June 1947 the US Secretary of State George Marshall spoke at Harvard University and offered to help Europe rebuild.” [2]
+When did the Berlin blockade start? -> (unsure) “On 12 May 1949 the blockade was lifted.” [1] “In June 1948 the Western states introduced a new currency in their zones, the German mark.” [2]
+What caused the Chornobyl disaster? -> (unsure) “By the end of November 1986 a concrete sarcophagus was built over the destroyed unit.” [1] “The Soviet authorities reported the accident only on the evening of 28 April, after raised radiation had been noticed in Sweden.” [2]

@@ -1,7 +1,31 @@
 $ python backend/export_models.py
 search: 250002 -> 53903 words, 45 MB
 ranking: 250002 -> 53903 words, 46 MB
-uk, tune: answered 24, first by meaning 18, first 20, in 5 24, fact quoted 20, refused 1, missing 12, missing refused 11
-uk, test: answered 12, first by meaning 8, first 12, in 5 12, fact quoted 11, refused 0, missing 12, missing refused 11
-en, tune: answered 24, first by meaning 19, first 21, in 5 23, fact quoted 22, refused 1, missing 12, missing refused 10
-en, test: answered 12, first by meaning 9, first 12, in 5 12, fact quoted 10, refused 1, missing 12, missing refused 11
+
+uk, tune: answered 36, first by meaning 25, first 29, in 5 36, sure and right 19, sure and wrong 0, unsure, has the fact 11, unsure, no fact 4, refused 2, missing 18, missing refused 12, missing unsure 6, missing quoted 0
+Як постачали їжу місту, коли перекрили дороги? -> None
+Чи підписали мирний договір Північна і Південна Корея? -> (unsure) «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1] «Радянський представник тоді бойкотував засідання, тому вето не було.» [2]
+Через що США і СРСР ледь не почали ядерну війну? -> (unsure) «Того ж року США, СРСР і Велика Британія домовилися не випробовувати ядерну зброю в атмосфері, у космосі й під водою.» [1] «Щоб лідери могли швидко зв'язатися, у 1963 році між Вашингтоном і Москвою відкрили пряму лінію.» [1]
+Коли створили НАТО? -> (unsure) «Невдовзі після цього, 14 травня 1955 року, СРСР і сім країн Східної Європи створили власний військовий блок, Організацію Варшавського договору.» [1] «Блок розпустили 1 липня 1991 року, а НАТО існує й досі.» [1]
+Коли впав Берлінський мур? -> (unsure) «У 1989 році НДР охопили мирні демонстрації.» [2] «3 жовтня 1990 року Німеччина знову стала однією державою.» [2]
+Розкажи про Чорнобиль -> None
+
+uk, test: answered 12, first by meaning 8, first 12, in 5 12, sure and right 10, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+
+uk, plain: answered 16, first by meaning 11, first 14, in 5 15, sure and right 9, sure and wrong 1, unsure, has the fact 5, unsure, no fact 0, refused 1, missing 16, missing refused 11, missing unsure 4, missing quoted 1
+Коли почав діяти план Маршалла? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
+Хто така Роза Паркс? -> None
+Скільки людей загинуло під час блокади Берліна? -> «Понад два мільйони жителів лишилися без постачання.» [1]
+
+en, tune: answered 36, first by meaning 27, first 30, in 5 35, sure and right 21, sure and wrong 1, unsure, has the fact 12, unsure, no fact 1, refused 1, missing 18, missing refused 11, missing unsure 7, missing quoted 0
+How did food get to the city when the roads were closed? -> None
+What almost led the USA and the USSR to a nuclear war? -> “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1]
+When did the Berlin Wall fall? -> (unsure) “In 1989 peaceful demonstrations spread through the GDR.” [2] “On 3 October 1990 Germany became one state again.” [2]
+
+en, test: answered 12, first by meaning 9, first 12, in 5 12, sure and right 9, sure and wrong 1, unsure, has the fact 1, unsure, no fact 0, refused 1, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+When did the Warsaw Pact stop existing? -> “Soon after that, on 14 May 1955, the USSR and seven countries of Eastern Europe created a military bloc of their own, the Warsaw Pact.” [1]
+When did the war in Algeria end? -> None
+
+en, plain: answered 16, first by meaning 10, first 15, in 5 16, sure and right 11, sure and wrong 1, unsure, has the fact 3, unsure, no fact 1, refused 0, missing 16, missing refused 11, missing unsure 5, missing quoted 0
+When did the Marshall Plan start? -> “On 5 June 1947 the US Secretary of State George Marshall spoke at Harvard University and offered to help Europe rebuild.” [1]
+When did the Berlin blockade start? -> (unsure) “In June 1948 the Western states introduced a new currency in their zones, the German mark.” [1] “On 12 May 1949 the blockade was lifted.” [2]

@@ -12,6 +12,7 @@ class ChatRequest(BaseModel):
 
 class Source(BaseModel):
     section: str
+    part: int | None  # який це за порядком уривок розділу
     text: str
     quotes: list[str]  # речення уривка, на яких тримається відповідь
 
@@ -20,6 +21,8 @@ class ChatResponse(BaseModel):
     answer: str | None  # з номерами джерел [1], [2]. None: у тексті відповіді немає
     sources: list[Source]
     unknown: list[str] = []  # назви із запитання, яких у тексті немає; лише разом з answer = None
+    sure: bool = True  # False: в answer два найближчі речення, і відповіді серед них може не бути
+    context: list[str] = []  # для кожного речення з answer попереднє речення уривка або порожній рядок
 
 
 class Status(BaseModel):

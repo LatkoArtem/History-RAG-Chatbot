@@ -7,6 +7,7 @@ from torch.nn import Identity
 
 from answer import NONE, answer
 from config import GROQ_API_KEY, LLM_MODEL, RANKING_MODEL
+from passages import all_text
 
 PROMPT = f"""
 Ти — помічник з історії. Відповідай на запитання за уривками тексту.
@@ -38,13 +39,14 @@ class Book:
     def __init__(self, store, ranking, name=None):
         self.store, self.ranking, self.name = store, ranking, name
         saved = store.get()
-        self.text = "\n".join(saved["documents"])
+        self.text = all_text({"section": m["section"], "text": text} for m, text in zip(saved["metadatas"], saved["documents"]))
         self.sections = list(dict.fromkeys(m["section"] for m in saved["metadatas"] if m["section"]))
         self.passages = len(saved["documents"])
 
     def search(self, question, k):
         found = self.store.similarity_search(question, k=k)
-        return [{"section": d.metadata["section"], "text": d.page_content} for d in found]
+        # Індекс, збудований до появи "part", його не має
+        return [{"section": d.metadata["section"], "part": d.metadata.get("part"), "text": d.page_content} for d in found]
 
     def rank(self, question, texts):
         return self.ranking.predict([(question, text) for text in texts]).tolist()
