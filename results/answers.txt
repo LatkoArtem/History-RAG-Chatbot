@@ -1,38 +1,50 @@
 $ python backend/check_answers.py
 
-uk, tune, 24 passages: answered 36, first by meaning 26, first 29, in 5 36, sure and right 18, sure and wrong 2, unsure, has the fact 12, unsure, no fact 1, refused 3, missing 18, missing refused 12, missing unsure 5, missing quoted 1
+uk, tune, 24 passages: answered 40, first by meaning 29, first 31, in 5 39, sure and right 19, sure and wrong 1, unsure, has the fact 13, unsure, no fact 4, refused 3, missing 20, missing refused 12, missing unsure 8, missing quoted 0
 Хто може заблокувати рішення Ради Безпеки? -> None
 Як постачали їжу місту, коли перекрили дороги? -> None
-Чи підписали мирний договір Північна і Південна Корея? -> «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1]
+Чи підписали мирний договір Північна і Південна Корея? -> (unsure) «27 липня 1953 року в Пханмунджомі підписали перемир'я.» [1] «4 квітня 1949 року у Вашингтоні дванадцять держав підписали Північноатлантичний договір.» [3]
 Через що США і СРСР ледь не почали ядерну війну? -> «Того ж року США, СРСР і Велика Британія домовилися не випробовувати ядерну зброю в атмосфері, у космосі й під водою.» [1]
 Коли об'єдналася Німеччина? -> (unsure) «3 жовтня 1990 року Німеччина знову стала однією державою.» [1] «У 1952 році до союзу приєдналися Греція і Туреччина, а в 1955 році Західна Німеччина.» [2]
 Коли впав Берлінський мур? -> (unsure) «У 1989 році НДР охопили мирні демонстрації.» [2] «3 жовтня 1990 року Німеччина знову стала однією державою.» [2]
 Розкажи про Чорнобиль -> None
-Коли запровадили євро? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
+Коли закінчився план Маршалла? -> (unsure) «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1] «Останню експедицію програми відправили в грудні 1972 року.» [3]
+Коли відкрили кордон у Берліні? -> (unsure) «Щоб зупинити втечі, у ніч на 13 серпня 1961 року влада НДР перекрила кордон посеред міста колючим дротом, а згодом звела бетонну стіну.» [1] «У 1989 році НДР охопили мирні демонстрації.» [2]
 
-en, tune, 24 passages: answered 36, first by meaning 26, first 32, in 5 36, sure and right 22, sure and wrong 0, unsure, has the fact 9, unsure, no fact 2, refused 3, missing 18, missing refused 11, missing unsure 7, missing quoted 0
+en, tune, 24 passages: answered 40, first by meaning 29, first 35, in 5 40, sure and right 23, sure and wrong 0, unsure, has the fact 11, unsure, no fact 3, refused 3, missing 20, missing refused 12, missing unsure 8, missing quoted 0
 How much money did America give to rebuild Europe? -> None
 Why did Poland not receive American aid? -> (unsure) “The USSR refused to take part and made the countries of Eastern Europe refuse, including Czechoslovakia and Poland, which had shown interest at first.” [1] “The aid came from 1948 to the end of 1951.” [1]
 How did food get to the city when the roads were closed? -> None
 What almost led the USA and the USSR to a nuclear war? -> (unsure) “In the same year the USA, the USSR and the United Kingdom agreed not to test nuclear weapons in the atmosphere, in space and under water.” [1] “In secret it also agreed to take its own missiles out of Turkey.” [1]
 When did the Berlin Wall fall? -> (unsure) “In 1989 peaceful demonstrations spread through the GDR.” [2] “On 3 October 1990 Germany became one state again.” [2]
 Tell me about Chernobyl -> None
-When was Kravchuk elected president? -> (unsure) “On the same day Leonid Kravchuk was elected the first president.” [1] “On 1 December 1991 a national referendum confirmed it: more than 90 per cent of the voters said yes.” [1]
+When was Kravchuk elected president? -> (unsure) “On the same day Leonid Kravchuk was elected the first president.” [1] “On 25 December Gorbachev resigned.” [1]
+When was the border in Berlin opened? -> (unsure) “To stop them, on the night of 13 August 1961 the authorities of the GDR closed the border in the middle of the city with barbed wire and later built a concrete wall.” [1] “In 1989 peaceful demonstrations spread through the GDR.” [2]
 
 $ python backend/check_answers.py test
 
 uk, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, sure and right 10, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 12, missing refused 10, missing unsure 2, missing quoted 0
 
-en, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, sure and right 9, sure and wrong 0, unsure, has the fact 3, unsure, no fact 0, refused 0, missing 12, missing refused 11, missing unsure 1, missing quoted 0
+en, test, 24 passages: answered 12, first by meaning 8, first 12, in 5 12, sure and right 10, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 12, missing refused 11, missing unsure 1, missing quoted 0
 
 $ python backend/check_answers.py plain
 
-uk, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 15, sure and right 9, sure and wrong 1, unsure, has the fact 5, unsure, no fact 0, refused 1, missing 16, missing refused 11, missing unsure 4, missing quoted 1
-Коли почав діяти план Маршалла? -> «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1]
+uk, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 15, sure and right 9, sure and wrong 0, unsure, has the fact 5, unsure, no fact 1, refused 1, missing 16, missing refused 11, missing unsure 5, missing quoted 0
+Коли почав діяти план Маршалла? -> (unsure) «5 червня 1947 року державний секретар США Джордж Маршалл виступив у Гарвардському університеті й запропонував допомогти Європі відбудуватися.» [1] «Її Статут підписали 26 червня 1945 року на конференції в Сан-Франциско, а чинності він набув 24 жовтня того самого року.» [3]
 Хто така Роза Паркс? -> None
-Скільки людей загинуло під час блокади Берліна? -> «Понад два мільйони жителів лишилися без постачання.» [1]
 
-en, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 16, sure and right 11, sure and wrong 1, unsure, has the fact 2, unsure, no fact 2, refused 0, missing 16, missing refused 12, missing unsure 4, missing quoted 0
-When did the Marshall Plan start? -> “On 5 June 1947 the US Secretary of State George Marshall spoke at Harvard University and offered to help Europe rebuild.” [2]
+en, plain, 24 passages: answered 16, first by meaning 12, first 14, in 5 16, sure and right 11, sure and wrong 0, unsure, has the fact 3, unsure, no fact 2, refused 0, missing 16, missing refused 12, missing unsure 4, missing quoted 0
 When did the Berlin blockade start? -> (unsure) “On 12 May 1949 the blockade was lifted.” [1] “In June 1948 the Western states introduced a new currency in their zones, the German mark.” [2]
 What caused the Chornobyl disaster? -> (unsure) “By the end of November 1986 a concrete sarcophagus was built over the destroyed unit.” [1] “The Soviet authorities reported the accident only on the evening of 28 April, after raised radiation had been noticed in Sweden.” [2]
+
+$ python backend/check_answers.py fresh
+
+uk, fresh, 24 passages: answered 16, first by meaning 11, first 15, in 5 16, sure and right 12, sure and wrong 0, unsure, has the fact 3, unsure, no fact 1, refused 0, missing 16, missing refused 10, missing unsure 5, missing quoted 1
+Коли закінчилася Карибська криза? -> (unsure) «У жовтні 1962 року американський розвідувальний літак сфотографував на Кубі радянські пускові установки.» [1] «12 травня 1949 року блокаду зняли.» [3]
+Скільки людей живе в Берліні зараз? -> «Понад два мільйони жителів лишилися без постачання.» [1]
+
+en, fresh, 24 passages: answered 16, first by meaning 14, first 15, in 5 16, sure and right 14, sure and wrong 0, unsure, has the fact 2, unsure, no fact 0, refused 0, missing 16, missing refused 11, missing unsure 1, missing quoted 4
+When did China join the UN? -> “In the autumn of 1950 Chinese units joined the fighting, and from the summer of 1951 the front hardly moved.” [1]
+How many people live in Berlin today? -> “More than two million residents were left without supplies.” [1]
+When did Czechoslovakia split? -> “In August 1968 the troops of several of its members crushed the Prague Spring, an attempt at reforms in Czechoslovakia.” [1]
+When did the first reactor of the Chornobyl plant start working? -> “On the night of 26 April 1986 the reactor of the fourth unit of the Chornobyl nuclear power plant exploded during a test.” [2]

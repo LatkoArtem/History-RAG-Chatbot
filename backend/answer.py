@@ -24,8 +24,14 @@ YEAR = re.compile(r"\b\d{4}\b")
 # Моделі не розрізняють «коли почалося» і «коли закінчилося»: обидва речення про ту саму подію
 BEGINNING = re.compile(r"\b(beg[aiu]n|start|found|creat|appear|establish|buil[dt]|launch|introduc|sign"
                        r"|поча[лв]|почин|створ|засн|виник|поста[лв]|з['’]яв|збуд|звел|запров|запуст|підпис)", re.I)
-END = re.compile(r"\b(end|fall|fell|dissol|finish|collaps|ceas|lift|armistice|break up"
+END = re.compile(r"\b(end|fall|fell|dissol|finish|collaps|ceas|lift|armistice|break up|stopped|stop \w+ing|(stop|over)\W*$"
                  r"|закінч|заверш|впа[лв]|падін|розпа|розпу|припин|знял|перемир|скасув)", re.I)
+# Так само вони плутають першого з останнім, першу людину з першою жінкою, «відкрили» із «закрили»
+FIRST, LAST, OPENED, CLOSED = r"first\b|перш", r"last (?=\w)|останн", "open|відкри", r"clos(ed?|ing)\b|закри|перекри"
+OPPOSITE = ((FIRST, LAST), (LAST, FIRST), (OPENED, CLOSED), (CLOSED, OPENED),
+            (r"first\b(?! wom)|перш\w*\b(?! жін)", "wom[ae]n|жін[ко]"))  # (про що питають, про що речення)
+# На запитання про народження чи смерть впевнено відповідає лише речення, яке про це каже
+LIFE = (r"born\b|birth|народи[влт]|народж|уродж", r"die[ds]?\b|dead|death|kill|помер|загин|вби[влт]|смерт")
 # Таке речення не зрозуміле без попереднього
 REFERS = re.compile(r"(((In|On|At) the|The) same|That is why|This|That|It|Its|He|His|She|Her|They|Their"
                     r"|Т(ого|ієї|им) (ж|самого|самої)|Тому|Ц(ей|я|е|і|ього)|Його|Її|Їх|Він|Вона|Вони)\b")
@@ -68,6 +74,15 @@ def respell(question, text):
 def direction(text):
     """Про початок (1) чи про кінець (-1) тут сказано."""
     return -1 if END.search(text) else 1 if BEGINNING.search(text) else 0
+
+
+def has(words, text):
+    return bool(re.search(rf"\b({words})", text, re.I))
+
+
+def opposite(asked, sentence):
+    """Питають про одне, а речення лише про протилежне."""
+    return any(has(one, asked) and not has(two, asked) and has(two, sentence) and not has(one, sentence) for one, two in OPPOSITE)
 
 
 def before(sentence, text, when):
@@ -119,25 +134,38 @@ def answer(question, text, has_model):
     sources = sources[:SHOWN]
     if max(scores) < NOT_FOUND or unknown:
         return {"answer": None, "sources": sources, "unknown": unknown}
-    # Речення з двох найкращих уривків, слово в слово. Важить і оцінка речення, і оцінка його уривка
+    # Речення з трьох найкращих уривків, слово в слово. Важить і оцінка речення, і оцінка його уривка
     top, when = sorted(scores, reverse=True), WHEN.search(asked)
-    sentences = [(s, n) for n, source in enumerate(sources[:2]) for s in split_sentences(source["text"])]
+    sentences = [(s, n) for n, source in enumerate(sources[:3]) for s in split_sentences(source["text"])]
     if when:  # на «коли» відповідає лише речення з датою
         sentences = [(s, n) for s, n in sentences if DATED.search(s)] or sentences
-    points = yield "rank", asked, [s for s, _ in sentences]
-    for i, (sentence, n) in enumerate(sentences):
-        points[i] += top[n]
-        if when:
-            points[i] += bool(YEAR.search(sentence)) + MARGIN * direction(asked) * direction(sentence)
+    fits = yield "rank", asked, [s for s, _ in sentences]
+    points = [fit + top[n] - MARGIN * opposite(asked, s) for fit, (s, n) in zip(fits, sentences)]
+    if when:
+        points = [p + bool(YEAR.search(s)) + MARGIN * direction(asked) * direction(s) for p, (s, _) in zip(points, sentences)]
     # Сусідні уривки мають спільні речення, тому однакові рахуємо раз
     order = sorted(range(len(sentences)), key=lambda i: -points[i])
     order = [i for k, i in enumerate(order) if sentences[i][0] not in [sentences[j][0] for j in order[:k]]]
-    sure = points[order[0]] - (points[order[1]] if len(order) > 1 else 0) >= MARGIN and (not when or top[0] >= DATE_FOUND)
-    quoted, context = [], []
-    for i in order[:1 if sure else 2]:
+    # Відповідь беремо з двох найкращих уривків, третій дає лише друге речення, коли певності немає
+    first = next((i for i in order if sentences[i][1] < 2), order[0])
+    order.sort(key=lambda i: i != first)
+    answered = sentences[first][0]
+    sure = points[first] - (points[order[1]] if len(order) > 1 else 0) >= MARGIN and not opposite(asked, answered)
+    sure = sure and all(has(words, answered) for words in LIFE if has(words, asked))
+    if when:
+        # Питають про початок чи кінець, а речення про це не каже: вірити йому можна, лише коли воно й саме добре підходить
+        sure = sure and top[0] >= DATE_FOUND and (fits[first] >= MARGIN or not direction(asked) or direction(answered) != 0)
+    quoted, context, told = [], [], ""
+    for i in order:
         sentence, n = sentences[i]
+        if sentence in told:  # уже показане перед першим реченням
+            continue
+        earlier = before(sentence, sources[n]["text"], when)
+        context.append("" if earlier.removesuffix(" …") in told else earlier)
+        told += context[-1] + sentence
         sources[n]["quotes"].append(sentence)
         left, right = "«»" if re.search("[а-яіїєґ]", sentence) else "“”"
         quoted.append(f"{left}{sentence}{right} [{n + 1}]")
-        context.append(before(sentence, sources[n]["text"], when))
+        if sure or len(quoted) == 2:
+            break
     return {"answer": "\n".join(quoted), "sources": sources, "sure": sure, "context": context}

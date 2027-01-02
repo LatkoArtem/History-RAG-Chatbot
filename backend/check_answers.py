@@ -2,7 +2,8 @@
 
     python backend/check_answers.py          частина "tune": на ній підібрано NOT_FOUND, MARGIN і правила для запитань «коли»
     python backend/check_answers.py test     запитання, яких не бачили, коли підбирали NOT_FOUND
-    python backend/check_answers.py plain    прості запитання, складені до правил «коли» і MARGIN, запущені один раз після них
+    python backend/check_answers.py plain    прості запитання, складені до правил «коли» і MARGIN. Одне з них показало помилку, яку виправили
+    python backend/check_answers.py fresh    прості запитання, складені до OPPOSITE і решти останніх правил, запущені один раз після них (LIFE додано потім)
 """
 import json
 import sys
