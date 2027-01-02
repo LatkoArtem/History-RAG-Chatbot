@@ -117,6 +117,7 @@ test('the sign after a label of the language model returns to its word', async (
   })
   await page.getByText('A language model answers from passages').waitFor()
   await ask('What happened?')
+  await page.getByRole('button', { name: 'Source 2 The Korean War' }).waitFor()
   assert.equal((await seen(page.locator('.answer > p'))).replace(/\s+/g, ' ').trim(), 'Armstrong stepped onto the Moon, Source 1 The space race and Korea has no peace treaty. Source 2 The Korean War')
   assert.deepEqual(await page.locator('.pill > :not(.hidden)').allInnerTexts(), ['1', '2']) // посеред тексту видно лише номер, назва для читалок
 })
