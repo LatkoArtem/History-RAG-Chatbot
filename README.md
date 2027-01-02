@@ -150,8 +150,8 @@ GitHub Actions runs both.
 
 What was checked and how:
 
-- The browser demo: in Chrome at widths 360, 390, 768 and 1440, in both languages, in the light and the dark theme, with a `.docx` of my own and a broken file. The server version: the same steps at 1440.
-- Requests to Groq: only against a local stub server that repeats the format from its documentation.
+- The browser demo: in Chrome at widths 360, 390, 768 and 1440, in both languages, in the light and the dark theme, with a `.docx` of my own and a broken file, and with the download of the models blocked. The server version with both models: the same steps at 1440 in English and at 390 in Ukrainian.
+- Requests to Groq: only against a local stub server that repeats the format from its documentation. How the page shows such an answer was checked with a made-up one.
 
 <img src="assets/screens/phone.webp" alt="The page on a phone in Ukrainian. The sources are open from the bottom over the conversation, and the sentence about Armstrong is highlighted in passage 1, the space race" width="40%">
 
